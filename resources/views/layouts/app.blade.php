@@ -65,8 +65,6 @@
 
                 <span class="h-4 w-px bg-[#383242]" aria-hidden="true"></span>
 
-                @include('partials.lang-switch')
-
                 @auth
                     <span class="max-w-[140px] truncate text-sm font-bold text-[#ECE9F1]">{{ Auth::user()->nama }}</span>
                     <form method="POST" action="{{ Route::has('logout') ? route('logout') : '#' }}">
@@ -88,9 +86,7 @@
                 @endauth
             </div>
 
-            {{-- Kanan (mobile/tablet): tombol bahasa + hamburger --}}
             <div class="flex items-center gap-2 lg:hidden">
-                @include('partials.lang-switch', ['compact' => true])
 
                 <button id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu"
                         aria-label="Buka menu navigasi"

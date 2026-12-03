@@ -1,9 +1,54 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+/* Sumber blade agar kelas Tailwind di view ikut ter-generate */
+@source "../views";
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-charcoal: #16151A;
+  --color-dusty-purple: #6D5D7D;
+  --color-gold: #F2BE4A;
+  --color-canvas: #F5F3F6;
+  --color-ink: #28252E;
+  --color-muted-dark: #A7A2AE;
+  --color-muted-light: #6B6575;
+  --color-hairline: #E6E1E9;
 }
+
+@layer base {
+  html, body { font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; font-weight: 500; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Komponen layout yang dipakai berulang di app.blade.php */
+@layer components {
+  .nav-link { @apply whitespace-nowrap text-sm font-semibold text-[#ECE9F1] transition-colors hover:text-[#F2BE4A]; }
+  .mobile-link { @apply flex h-11 items-center rounded-lg px-3 text-sm font-semibold text-[#ECE9F1] hover:bg-[#1F1D25]; }
+  .footer-title { @apply text-xs font-extrabold uppercase tracking-[0.14em] text-[#F2BE4A]; }
+  .footer-link { @apply transition-colors hover:text-white; }
+  .auth-card { @apply overflow-hidden rounded-xl border border-[#383242] bg-[#1F1D25] shadow-lg; }
+  .auth-card-header { @apply border-b border-[#383242] px-5 py-4 text-lg font-bold text-[#F2BE4A]; }
+  .auth-card-body { @apply space-y-5 p-5 sm:p-7; }
+  .auth-field-row { @apply grid gap-2 sm:grid-cols-[minmax(0,1fr)_2fr] sm:items-start; }
+  .auth-label { @apply block text-sm font-semibold text-[#ECE9F1] sm:pt-2; }
+  .auth-input { @apply block w-full rounded-lg border border-[#383242] bg-[#16151A] px-3 py-2.5 text-sm text-[#F7F5F9] placeholder:text-[#A7A2AE] focus:border-[#7C6B8E] focus:outline-none focus:ring-2 focus:ring-[#F2BE4A]/35; }
+  .auth-error { @apply mt-1 block text-sm font-semibold text-red-300; }
+  .auth-submit { @apply inline-flex h-10 items-center justify-center rounded-lg bg-[#F2BE4A] px-4 text-sm font-extrabold text-[#16151A] transition-colors hover:bg-[#E2AD38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2BE4A]; }
+  .auth-link { @apply text-sm font-semibold text-[#F2BE4A] transition-colors hover:text-white; }
+  .auth-checkbox { @apply h-4 w-4 rounded border-[#6D5D7D] bg-[#16151A] text-[#F2BE4A] focus:ring-2 focus:ring-[#F2BE4A]/35; }
+  .auth-alert { @apply rounded-lg border border-[#F2BE4A]/40 bg-[#F2BE4A]/10 px-4 py-3 text-sm font-semibold text-[#F2BE4A]; }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

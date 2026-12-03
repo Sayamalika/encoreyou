@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Role;
 use Illuminate\Foundation\Auth\RegistersUsers;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
@@ -53,5 +54,14 @@ class RegisterController extends Controller
             'password_hash' => Hash::make($data['password']),
             'status' => User::STATUS_AKTIF,
         ]);
+    }
+
+    /**
+     * Setelah registrasi, arahkan customer kembali ke halaman yang diminta
+     * sebelum login/register (contohnya halaman checkout).
+     */
+    protected function registered(Request $request, $user)
+    {
+        return redirect()->intended(route('home'));
     }
 }

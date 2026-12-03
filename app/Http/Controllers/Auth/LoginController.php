@@ -40,7 +40,7 @@ class LoginController extends Controller
         }
 
         return match ($user->role?->nama_role) {
-            'admin' => redirect()->route('admin.venue.index'),
+            'admin' => redirect()->route('admin.index'),
             default => redirect()->route('home'),
         };
     }

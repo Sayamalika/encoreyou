@@ -43,7 +43,7 @@ class RegisterController extends Controller
 
     protected function create(array $data)
     {
-        $roleCustomer = Role::where('nama_role', 'customer')->firstOrFail();
+        $roleCustomer = Role::where('nama_role', ROLE::CUSTOMER)->firstOrFail();
 
         return User::create([
             'id_role' => $roleCustomer->id_role,

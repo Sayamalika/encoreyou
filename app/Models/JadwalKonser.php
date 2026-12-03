@@ -9,12 +9,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class JadwalKonser extends Model
 {
     protected $table = 'jadwal_konser';
+
     protected $primaryKey = 'id_jadwal';
+
     public $timestamps = false;
 
     protected $fillable = [
         'id_konser',
-        'id_venue',
         'tanggal',
         'jam_buka',
         'jam_mulai',
@@ -31,11 +32,6 @@ class JadwalKonser extends Model
     public function konser(): BelongsTo
     {
         return $this->belongsTo(Konser::class, 'id_konser', 'id_konser');
-    }
-
-    public function venue(): BelongsTo
-    {
-        return $this->belongsTo(Venue::class, 'id_venue', 'id_venue');
     }
 
     public function kategoriTiket(): HasMany

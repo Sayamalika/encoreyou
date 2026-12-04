@@ -35,18 +35,13 @@
             </p>
 
             <div class="mt-9 flex flex-wrap gap-3">
-                <a href="#featured-events"
+                <a href="/konser"
                    class="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#F2BE4A] px-6 text-sm font-extrabold text-[#16151A] transition hover:bg-[#E2AD38]">
                     Jelajahi Konser
 
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M5 12h14M13 6l6 6-6 6"/>
                     </svg>
-                </a>
-
-                <a href="#categories"
-                   class="inline-flex h-12 items-center justify-center rounded-lg border border-[#8A789E]/60 bg-white/5 px-6 text-sm font-bold text-white transition hover:border-[#F2BE4A] hover:text-[#F2BE4A]">
-                    Kategori Tiket
                 </a>
             </div>
         </div>
@@ -237,53 +232,4 @@
 @endif
 
 
-{{-- =====================================================
-     TICKET CATEGORIES
-===================================================== --}}
-<section id="categories" class="scroll-mt-28 pt-20">
-
-    <div class="relative overflow-hidden rounded-2xl border border-[#6D5D7D]/40 bg-gradient-to-br from-[#2A2433] to-[#1F1D25] p-7 sm:p-10">
-
-        <div class="absolute -right-12 -top-12 h-52 w-52 rounded-full border border-[#F2BE4A]/10"></div>
-
-        <div class="relative">
-
-            <div class="flex items-center gap-2">
-                <span class="h-1 w-8 rounded-full bg-[#F2BE4A]"></span>
-
-                <span class="text-[10px] font-extrabold uppercase tracking-[0.25em] text-[#A996BC]">
-                    Find Your Perfect Ticket
-                </span>
-            </div>
-
-            <h2 class="mt-3 font-display text-3xl font-extrabold uppercase text-white sm:text-4xl">
-                Kategori Tiket
-            </h2>
-
-            <p class="mt-2 max-w-xl text-sm leading-relaxed text-[#C2BBCB]">
-                Kenali berbagai pilihan kategori tiket dari konser
-                yang telah dipublikasikan di EncoreYou.
-            </p>
-
-            <div class="mt-7 flex flex-wrap gap-3">
-
-                @forelse ($ticketCategories as $category)
-                    <span class="inline-flex items-center gap-2 rounded-lg border border-[#A996BC]/40 bg-[#16151A]/50 px-4 py-2.5 text-sm font-bold text-white transition hover:border-[#F2BE4A] hover:text-[#F2BE4A]">
-                        <span class="h-1.5 w-1.5 rounded-full bg-[#F2BE4A]"></span>
-                        {{ $category }}
-                    </span>
-                @empty
-                    <p class="text-sm text-[#A7A2AE]">
-                        Kategori tiket akan ditampilkan setelah konser
-                        dan jadwal tiket dipublikasikan.
-                    </p>
-                @endforelse
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
 @endsection

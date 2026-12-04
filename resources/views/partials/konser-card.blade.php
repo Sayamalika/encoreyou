@@ -64,7 +64,6 @@
                 <div class="absolute -bottom-16 -left-12 h-52 w-52 rounded-full border border-[#A996BC]/30"></div>
 
                 <span class="relative text-[10px] font-extrabold tracking-[0.3em] text-[#F2BE4A]">
-                    ENCOREYOU LIVE
                 </span>
 
                 <h3 class="relative max-w-[90%] font-display text-4xl font-extrabold uppercase leading-none text-white">
@@ -156,10 +155,6 @@
                     </p>
                 @endif
             </div>
-
-            <span class="text-[10px] font-bold uppercase tracking-wider text-[#A996BC]">
-                EncoreYou
-            </span>
         </div>
 
     </div>

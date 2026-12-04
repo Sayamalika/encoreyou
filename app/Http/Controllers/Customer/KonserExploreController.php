@@ -17,7 +17,13 @@ class KonserExploreController extends Controller
 
         $konsers = Konser::query()
             ->where('status', Konser::STATUS_DISETUJUI)
-            ->with(['organizer', 'jadwalKonser' => fn ($query) => $query->orderBy('tanggal')->orderBy('jam_mulai'), 'kategoriTiket'])
+            ->with([
+                'organizer',
+                'jadwalKonser' => fn ($query) => $query
+                    ->with('kategoriTiket')
+                    ->orderBy('tanggal')
+                    ->orderBy('jam_mulai'),
+            ])
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($sub) use ($q) {
                     $sub->where('nama_konser', 'ilike', "%{$q}%")

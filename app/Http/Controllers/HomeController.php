@@ -1,8 +1,10 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Konser;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -17,7 +19,7 @@ class HomeController extends Controller
         $currentTime = $nowJakarta->format('H:i:s');
 
         // Hanya mengambil jadwal yang belum dimulai.
-        $upcomingSchedule = static function (Builder $query) use ($today, $currentTime): void {
+        $upcomingSchedule = static function (Builder|Relation $query) use ($today, $currentTime): void {
             $query->where(function (Builder $dateQuery) use ($today, $currentTime) {
                 $dateQuery->whereDate('tanggal', '>', $today)
                     ->orWhere(function (Builder $sameDateQuery) use ($today, $currentTime) {
@@ -79,15 +81,6 @@ class HomeController extends Controller
             ->limit(12)
             ->get();
 
-        // Mengambil nama kategori tiket yang benar-benar tersedia.
-        $ticketCategories = $events
-            ->flatMap(fn ($konser) => $konser->jadwalKonser
-                ->flatMap(fn ($jadwal) => $jadwal->kategoriTiket->pluck('nama_kategori')))
-            ->filter()
-            ->unique()
-            ->take(8)
-            ->values();
-
         // Tiga konser pertama menjadi konser unggulan.
         $featuredEvents = $events->take(3);
 
@@ -97,7 +90,6 @@ class HomeController extends Controller
         return view('welcome', compact(
             'featuredEvents',
             'upcomingEvents',
-            'ticketCategories',
             'searchTerm'
         ));
     }

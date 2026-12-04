@@ -66,8 +66,7 @@
                             <a href="{{ route($routeName) }}" class="nav-link {{ $isActive($pattern) ? '!text-[#F2BE4A]' : '' }}">{{ $label }}</a>
                         @endforeach
                     @else
-                        <a href="{{ route('home') }}#featured-events" class="nav-link">Jelajahi</a>
-                        <a href="{{ route('home') }}#categories" class="nav-link">Kategori</a>
+                        <a href="{{ route('home') }}/konser" class="nav-link">Jelajahi</a>
                         <a href="{{ route('home') }}#upcoming-events" class="nav-link">Acara Mendatang</a>
                     @endif
                 </nav>
@@ -84,7 +83,7 @@
                 </form>
             </div>
 
-            {{-- Kanan (desktop): organizer, bahasa, autentikasi --}}
+            {{-- Kanan (desktop): organizer, autentikasi --}}
             <div class="hidden shrink-0 items-center gap-3 lg:flex">
                 @if (! in_array($roleName, ['admin', 'organizer'], true))
                     <a href="{{ route('organizer.register') }}"
@@ -143,7 +142,6 @@
                     @endforeach
                 @else
                     <a href="{{ route('home') }}#featured-events" class="mobile-link">Jelajahi</a>
-                    <a href="{{ route('home') }}#categories" class="mobile-link">Kategori</a>
                     <a href="{{ route('home') }}#upcoming-events" class="mobile-link">Acara Mendatang</a>
                     <a href="{{ route('organizer.register') }}" class="mobile-link !text-[#A996BC]">Jadi Penyelenggara</a>
                 @endif
@@ -223,7 +221,6 @@
                     <h3 class="footer-title">Jelajahi</h3>
                     <ul class="mt-4 space-y-2.5 text-sm font-semibold">
                         <li><a href="{{ route('home') }}#featured-events" class="footer-link">Konser Unggulan</a></li>
-                        <li><a href="{{ route('home') }}#categories" class="footer-link">Kategori Acara</a></li>
                         <li><a href="{{ route('home') }}#upcoming-events" class="footer-link">Segera Hadir</a></li>
                         <li><a href="{{ Route::has('register') ? route('register') : '#' }}" class="footer-link">Akses Presale</a></li>
                     </ul>

@@ -9,13 +9,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class JadwalKonser extends Model
 {
     protected $table = 'jadwal_konser';
-
     protected $primaryKey = 'id_jadwal';
-
     public $timestamps = false;
 
     protected $fillable = [
         'id_konser',
+        'lokasi',
+        'alamat',
+        'kota',
         'tanggal',
         'jam_buka',
         'jam_mulai',

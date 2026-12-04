@@ -42,7 +42,7 @@
     }
 @endphp
 
-<article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#383242] bg-[#1F1D25] transition duration-300 hover:-translate-y-1 hover:border-[#7C6B8E] hover:shadow-xl hover:shadow-black/20">
+<a href="{{ route('konser.show', $konser) }}" class="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#383242] bg-[#1F1D25] transition duration-300 hover:-translate-y-1 hover:border-[#7C6B8E] hover:shadow-xl hover:shadow-black/20">
 
     {{-- Poster konser --}}
     <div class="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#473A54] via-[#282330] to-[#17151C]">
@@ -163,4 +163,4 @@
         </div>
 
     </div>
-</article>
+</a>

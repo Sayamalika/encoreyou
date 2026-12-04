@@ -28,6 +28,28 @@
     </a>
 
     {{-- ===================== NAVBAR ===================== --}}
+    @php
+        $roleName = Auth::user()?->role?->nama_role;
+        $menu = match ($roleName) {
+            'admin' => [
+                ['Dashboard', 'admin.dashboard', 'admin.dashboard'],
+                ['Verifikasi', 'admin.verifikasi.index', 'admin.verifikasi.*'],
+                ['Transaksi', 'admin.transaksi.index', 'admin.transaksi.*'],
+                ['Data Master', 'admin.pengguna.index', 'admin.pengguna.*|admin.role.*|admin.metode.*|admin.genre.*|admin.kota.*'],
+            ],
+            'organizer' => [
+                ['Dashboard', 'organizer.dashboard', 'organizer.dashboard'],
+                ['Konser Saya', 'organizer.konser.index', 'organizer.konser.*'],
+                ['Profil & Laporan', 'organizer.profil-laporan.index', 'organizer.profil-laporan.*'],
+            ],
+            default => [
+                ['Jelajahi', 'konser.index', 'konser.*'],
+            ],
+        };
+        $menu = array_values(array_filter($menu, fn ($item) => Route::has($item[1])));
+        $isActive = fn (string $patterns) => collect(explode('|', $patterns))->contains(fn ($pt) => request()->routeIs($pt));
+    @endphp
+
     <header id="top" class="sticky top-0 z-40 border-b border-[#2E2937] bg-[#16151A]/95 backdrop-blur-md">
         <div class="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
 
@@ -39,15 +61,21 @@
                 </a>
 
                 <nav aria-label="Navigasi utama" class="hidden items-center gap-6 xl:flex">
-                    <a href="{{ url('/') }}#featured-events" class="nav-link">Jelajahi</a>
-                    <a href="{{ url('/') }}#categories" class="nav-link">Kategori</a>
-                    <a href="{{ url('/') }}#upcoming-events" class="nav-link">Acara Mendatang</a>
+                    @if ($roleName === 'admin' || $roleName === 'organizer')
+                        @foreach ($menu as [$label, $routeName, $pattern])
+                            <a href="{{ route($routeName) }}" class="nav-link {{ $isActive($pattern) ? '!text-[#F2BE4A]' : '' }}">{{ $label }}</a>
+                        @endforeach
+                    @else
+                        <a href="{{ route('home') }}#featured-events" class="nav-link">Jelajahi</a>
+                        <a href="{{ route('home') }}#categories" class="nav-link">Kategori</a>
+                        <a href="{{ route('home') }}#upcoming-events" class="nav-link">Acara Mendatang</a>
+                    @endif
                 </nav>
             </div>
 
             {{-- Tengah: Kolom pencarian --}}
             <div class="hidden max-w-[440px] flex-1 md:flex lg:max-w-[480px]">
-                <form role="search" method="GET" action="{{ Route::has('events.index') ? route('events.index') : url('/') }}" class="relative w-full">
+                <form role="search" method="GET" action="{{ route('konser.index') }}" class="relative w-full">
                     <label for="navbar-search-desktop" class="sr-only">Cari acara</label>
                     <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9F8CB3]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                     <input id="navbar-search-desktop" type="search" name="q" value="{{ request('q') }}"
@@ -58,15 +86,18 @@
 
             {{-- Kanan (desktop): organizer, bahasa, autentikasi --}}
             <div class="hidden shrink-0 items-center gap-3 lg:flex">
-                <a href="{{ Route::has('organizer.register') ? route('organizer.register') : '#' }}"
-                   class="whitespace-nowrap px-2.5 py-2 text-sm font-semibold text-[#ECE9F1] transition-colors hover:text-[#F2BE4A]">
-                    Jadi Penyelenggara
-                </a>
+                @if (! in_array($roleName, ['admin', 'organizer'], true))
+                    <a href="{{ route('organizer.register') }}"
+                       class="whitespace-nowrap px-2.5 py-2 text-sm font-semibold text-[#ECE9F1] transition-colors hover:text-[#F2BE4A]">
+                        Jadi Penyelenggara
+                    </a>
 
-                <span class="h-4 w-px bg-[#383242]" aria-hidden="true"></span>
+                    <span class="h-4 w-px bg-[#383242]" aria-hidden="true"></span>
+                @endif
 
                 @auth
-                    <span class="max-w-[140px] truncate text-sm font-bold text-[#ECE9F1]">{{ Auth::user()->nama }}</span>
+                    <span class="max-w-[160px] truncate text-sm font-bold text-[#ECE9F1]">{{ Auth::user()->nama }}</span>
+                    <span class="badge badge-muted">{{ str_replace('_', ' ', $roleName ?? '-') }}</span>
                     <form method="POST" action="{{ Route::has('logout') ? route('logout') : '#' }}">
                         @csrf
                         <button type="submit"
@@ -99,17 +130,23 @@
 
         {{-- Drawer mobile --}}
         <div id="mobile-menu" class="hidden border-t border-[#2E2937] bg-[#16151A] px-4 pb-5 pt-4 lg:hidden">
-            <form role="search" method="GET" action="{{ Route::has('events.index') ? route('events.index') : url('/') }}" class="mb-3 md:hidden">
+            <form role="search" method="GET" action="{{ route('konser.index') }}" class="mb-3 md:hidden">
                 <label for="navbar-search-mobile" class="sr-only">Cari acara</label>
                 <input id="navbar-search-mobile" type="search" name="q" value="{{ request('q') }}" placeholder="Cari acara..."
                        class="h-11 w-full rounded-lg border border-[#383242] bg-[#1F1D25] px-3 text-sm text-[#F7F5F9] placeholder:text-[#A7A2AE] focus:border-[#7C6B8E] focus:outline-none focus:ring-2 focus:ring-[#F2BE4A]/35">
             </form>
 
             <nav aria-label="Navigasi mobile" class="flex flex-col gap-1">
-                <a href="{{ url('/') }}#featured-events" class="mobile-link">Jelajahi</a>
-                <a href="{{ url('/') }}#categories" class="mobile-link">Kategori</a>
-                <a href="{{ url('/') }}#upcoming-events" class="mobile-link">Acara Mendatang</a>
-                <a href="{{ Route::has('organizer.register') ? route('organizer.register') : '#' }}" class="mobile-link !text-[#A996BC]">Jadi Penyelenggara</a>
+                @if ($roleName === 'admin' || $roleName === 'organizer')
+                    @foreach ($menu as [$label, $routeName, $pattern])
+                        <a href="{{ route($routeName) }}" class="mobile-link {{ $isActive($pattern) ? '!text-[#F2BE4A]' : '' }}">{{ $label }}</a>
+                    @endforeach
+                @else
+                    <a href="{{ route('home') }}#featured-events" class="mobile-link">Jelajahi</a>
+                    <a href="{{ route('home') }}#categories" class="mobile-link">Kategori</a>
+                    <a href="{{ route('home') }}#upcoming-events" class="mobile-link">Acara Mendatang</a>
+                    <a href="{{ route('organizer.register') }}" class="mobile-link !text-[#A996BC]">Jadi Penyelenggara</a>
+                @endif
             </nav>
 
             <div class="mt-4 grid grid-cols-2 gap-3 border-t border-[#2E2937] pt-4">
@@ -127,12 +164,21 @@
     </header>
 
     {{-- Pesan flash --}}
-    @if (session('status') || session('error'))
-        <div class="mx-auto mt-4 max-w-[1440px] px-4 sm:px-6 lg:px-8" role="status">
-            <div class="rounded-lg border px-4 py-3 text-sm font-semibold
-                {{ session('error') ? 'border-red-400/40 bg-red-500/10 text-red-200' : 'border-[#F2BE4A]/40 bg-[#F2BE4A]/10 text-[#F2BE4A]' }}">
-                {{ session('error') ?? session('status') }}
-            </div>
+    @if (session('status') || session('error') || ($errors->any() && ! request()->routeIs('login', 'register', 'organizer.register', 'password.*')))
+        <div class="mx-auto mt-4 max-w-[1440px] space-y-2 px-4 sm:px-6 lg:px-8" role="status">
+            @if (session('status'))
+                <div class="rounded-lg border border-[#F2BE4A]/40 bg-[#F2BE4A]/10 px-4 py-3 text-sm font-semibold text-[#F2BE4A]">{{ session('status') }}</div>
+            @endif
+            @if (session('error'))
+                <div class="rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-200">{{ session('error') }}</div>
+            @endif
+            @if ($errors->any() && ! request()->routeIs('login', 'register', 'organizer.register', 'password.*'))
+                <div class="rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-200">
+                    <ul class="list-disc space-y-0.5 pl-5">
+                        @foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach
+                    </ul>
+                </div>
+            @endif
         </div>
     @endif
 
@@ -176,9 +222,9 @@
                 <div class="lg:col-span-2">
                     <h3 class="footer-title">Jelajahi</h3>
                     <ul class="mt-4 space-y-2.5 text-sm font-semibold">
-                        <li><a href="{{ url('/') }}#featured-events" class="footer-link">Konser Unggulan</a></li>
-                        <li><a href="{{ url('/') }}#categories" class="footer-link">Kategori Acara</a></li>
-                        <li><a href="{{ url('/') }}#upcoming-events" class="footer-link">Segera Hadir</a></li>
+                        <li><a href="{{ route('home') }}#featured-events" class="footer-link">Konser Unggulan</a></li>
+                        <li><a href="{{ route('home') }}#categories" class="footer-link">Kategori Acara</a></li>
+                        <li><a href="{{ route('home') }}#upcoming-events" class="footer-link">Segera Hadir</a></li>
                         <li><a href="{{ Route::has('register') ? route('register') : '#' }}" class="footer-link">Akses Presale</a></li>
                     </ul>
                 </div>
@@ -202,7 +248,7 @@
                 <div class="lg:col-span-2">
                     <h3 class="footer-title">Kemitraan</h3>
                     <ul class="mt-4 space-y-2.5 text-sm font-semibold">
-                        <li><a href="{{ Route::has('organizer.register') ? route('organizer.register') : '#' }}" class="footer-link">Jadi Penyelenggara</a></li>
+                        <li><a href="{{ route('organizer.register') }}" class="footer-link">Jadi Penyelenggara</a></li>
                         <li><a href="#" class="footer-link">Suite Tiket Promotor</a></li>
                         <li><a href="#" class="footer-link">Kemitraan Venue</a></li>
                     </ul>

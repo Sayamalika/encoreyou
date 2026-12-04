@@ -17,6 +17,7 @@ class KategoriTiket extends Model
         'nama_kategori',
         'harga',
         'kuota',
+        'deskripsi',
     ];
 
     protected function casts(): array

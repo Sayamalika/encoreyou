@@ -23,6 +23,7 @@ class Paket extends Model
         'nama_paket',
         'jenis',
         'harga_paket',
+        'deskripsi',
         'status',
     ];
 

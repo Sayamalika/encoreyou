@@ -33,5 +33,20 @@ class DatabaseSeeder extends Seeder
                 DB::table('metode_pembayaran')->insert($metode);
             }
         }
+
+        foreach (['Pop', 'Rock', 'Indie', 'Jazz', 'K-Pop', 'EDM', 'Dangdut', 'Orkestra', 'Festival'] as $genre) {
+            DB::table('genre')->insertOrIgnore(['nama_genre' => $genre, 'status' => 'aktif']);
+        }
+
+        foreach ([
+            ['Jakarta', 'DKI Jakarta'],
+            ['Bandung', 'Jawa Barat'],
+            ['Surabaya', 'Jawa Timur'],
+            ['Yogyakarta', 'DI Yogyakarta'],
+            ['Denpasar', 'Bali'],
+            ['Malang', 'Jawa Timur'],
+        ] as [$kota, $provinsi]) {
+            DB::table('kota')->insertOrIgnore(['nama_kota' => $kota, 'provinsi' => $provinsi, 'status' => 'aktif']);
+        }
     }
 }

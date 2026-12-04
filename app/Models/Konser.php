@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Konser extends Model
 {
@@ -21,8 +22,13 @@ class Konser extends Model
     protected $fillable = [
         'id_organizer',
         'nama_konser',
+        'genre',
+        'lineup',
+        'batas_usia',
         'deskripsi',
+        'syarat_ketentuan',
         'poster',
+        'nominal_sponsor',
         'status',
         'id_admin_verifikator',
         'tgl_pengajuan',
@@ -33,6 +39,7 @@ class Konser extends Model
     protected function casts(): array
     {
         return [
+            'nominal_sponsor' => 'decimal:2',
             'tgl_pengajuan' => 'datetime',
             'tgl_verifikasi' => 'datetime',
         ];
@@ -51,6 +58,11 @@ class Konser extends Model
     public function jadwalKonser(): HasMany
     {
         return $this->hasMany(JadwalKonser::class, 'id_konser', 'id_konser');
+    }
+
+    public function kategoriTiket(): HasManyThrough
+    {
+        return $this->hasManyThrough(KategoriTiket::class, JadwalKonser::class, 'id_konser', 'id_jadwal', 'id_konser', 'id_jadwal');
     }
 
     public function paket(): HasMany

@@ -40,7 +40,8 @@ class LoginController extends Controller
         }
 
         return match ($user->role?->nama_role) {
-            'admin' => redirect()->route('admin.index'),
+            'admin' => redirect()->route('admin.dashboard'),
+            'organizer' => redirect()->route('organizer.dashboard'),
             // Untuk customer, lanjutkan ke halaman yang sebelumnya diminta
             // (misalnya checkout). Jika tidak ada tujuan sebelumnya, ke beranda.
             default => redirect()->intended(route('home')),

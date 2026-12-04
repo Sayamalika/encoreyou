@@ -19,7 +19,7 @@
     <div class="tbl-wrap">
         <table class="tbl">
             <thead>
-                <tr><th>ID</th><th>Pembeli</th><th>Tanggal</th><th>Total Bayar</th><th>Pembayaran</th><th>Status Pesanan</th></tr>
+                <tr><th>ID</th><th>Pembeli</th><th>Tanggal</th><th>Item Pesanan</th><th>Total Bayar</th><th>Pembayaran</th><th>Status Pesanan</th><th>Aksi</th></tr>
             </thead>
             <tbody>
                 @forelse ($pesanans as $p)
@@ -27,6 +27,17 @@
                         <td class="font-mono">#{{ $p->id_pesanan }}</td>
                         <td>{{ $p->user->nama ?? '-' }}<br><span class="muted">{{ $p->user->email ?? '' }}</span></td>
                         <td class="whitespace-nowrap">{{ $p->tgl_pesanan?->format('d/m/Y H:i') }}</td>
+                        <td>
+                            @foreach ($p->pesananKategori as $item)
+                                <div>{{ $item->qty }}x {{ $item->kategoriTiket->nama_kategori ?? 'Kategori tiket' }}</div>
+                            @endforeach
+                            @foreach ($p->pesananPaket as $item)
+                                <div>{{ $item->qty }}x {{ $item->paket->nama_paket ?? 'Paket tiket' }}</div>
+                            @endforeach
+                            @if ($p->pesananKategori->isEmpty() && $p->pesananPaket->isEmpty())
+                                <span class="muted">Tidak ada rincian item</span>
+                            @endif
+                        </td>
                         <td class="whitespace-nowrap font-mono">Rp{{ number_format($p->total_bayar, 0, ',', '.') }}</td>
                         <td>
                             @forelse ($p->pembayaran as $bayar)
@@ -38,10 +49,36 @@
                                 <span class="muted">Belum ada pembayaran</span>
                             @endforelse
                         </td>
-                        <td>@include('partials.status-badge', ['status' => $p->status])</td>
+                        <td>
+                            @if ($p->status === \App\Models\Pesanan::STATUS_MENUNGGU_BAYAR && $p->batas_pembayaran->isPast())
+                                <span class="badge badge-bad">kedaluwarsa</span>
+                            @else
+                                @include('partials.status-badge', ['status' => $p->status])
+                            @endif
+                        </td>
+                        <td>
+                            @if ($p->status === \App\Models\Pesanan::STATUS_MENUNGGU_BAYAR)
+                                <div class="flex flex-wrap gap-2">
+                                    @if ($p->batas_pembayaran->isFuture())
+                                        <form method="POST" action="{{ route('admin.transaksi.konfirmasi', $p) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn btn-success btn-sm">Konfirmasi</button>
+                                        </form>
+                                    @endif
+                                    <form method="POST" action="{{ route('admin.transaksi.tolak', $p) }}" onsubmit="return confirm('Tolak pesanan ini? Pesanan akan dibatalkan dan kuota tiket dilepas.')">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="btn btn-danger btn-sm">Tolak</button>
+                                    </form>
+                                </div>
+                            @else
+                                <span class="muted">—</span>
+                            @endif
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="tbl-empty">Belum ada data pesanan.</td></tr>
+                    <tr><td colspan="8" class="tbl-empty">Belum ada data pesanan.</td></tr>
                 @endforelse
             </tbody>
         </table>

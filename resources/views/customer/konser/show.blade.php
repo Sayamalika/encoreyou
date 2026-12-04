@@ -56,6 +56,12 @@
 <h2 class="mt-12 font-display text-3xl font-extrabold uppercase text-white">Jadwal, Lokasi &amp; Tiket</h2>
 <div class="mt-5 space-y-5">
     @forelse ($konser->jadwalKonser as $j)
+        @php
+            $penjualanTerbuka = $j->tanggal
+                ->copy()
+                ->setTimeFromTimeString((string) $j->jam_mulai)
+                ->isFuture();
+        @endphp
         <section class="panel">
             <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[#383242] px-5 py-4">
                 <div>
@@ -73,17 +79,32 @@
             </div>
             <div class="overflow-x-auto">
                 <table class="tbl !min-w-0">
-                    <thead><tr><th>Kategori Tiket</th><th>Benefit</th><th>Harga</th><th>Kuota</th></tr></thead>
+                    <thead><tr><th>Kategori Tiket</th><th>Benefit</th><th>Harga</th><th>Sisa Kuota</th><th>Aksi</th></tr></thead>
                     <tbody>
                         @forelse ($j->kategoriTiket as $kat)
                             <tr>
                                 <td class="font-bold text-white">{{ $kat->nama_kategori }}</td>
                                 <td class="text-[#A7A2AE]">{{ $kat->deskripsi ?: '-' }}</td>
                                 <td class="whitespace-nowrap font-mono font-bold text-[#F2BE4A]">Rp{{ number_format($kat->harga, 0, ',', '.') }}</td>
-                                <td class="font-mono">{{ $kat->kuota }} tiket</td>
+                                <td class="font-mono">{{ $kat->sisa_kuota }} tiket</td>
+                                <td>
+                                    @if ($penjualanTerbuka)
+                                        @if ($kat->sisa_kuota > 0)
+                                            <form method="POST" action="{{ route('cart.kategori.store', $kat) }}" class="flex items-center gap-2">
+                                                @csrf
+                                                <input type="number" name="quantity" min="1" max="{{ min(5, $kat->sisa_kuota) }}" value="1" required aria-label="Jumlah {{ $kat->nama_kategori }}" class="w-16 rounded-lg border border-[#383242] bg-[#16151A] px-2 py-1.5 text-sm text-white">
+                                                <button type="submit" class="btn btn-primary btn-sm">Tambah</button>
+                                            </form>
+                                        @else
+                                            <span class="muted">Tiket habis</span>
+                                        @endif
+                                    @else
+                                        <span class="muted">Penjualan ditutup</span>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" class="tbl-empty">Belum ada kategori tiket untuk jadwal ini.</td></tr>
+                            <tr><td colspan="5" class="tbl-empty">Belum ada kategori tiket untuk jadwal ini.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -110,6 +131,16 @@
                     @endforeach
                 </ul>
                 <p class="mt-auto pt-4 font-mono text-lg font-bold text-[#F2BE4A]">Rp{{ number_format($pkt->harga_paket, 0, ',', '.') }}</p>
+                @if ($pkt->isAvailableForSale())
+                    <form method="POST" action="{{ route('cart.paket.store', $pkt) }}" class="mt-4 flex items-center gap-2">
+                        @csrf
+                        <label for="quantity-paket-{{ $pkt->id_paket }}" class="text-sm text-[#A7A2AE]">Jumlah</label>
+                        <input id="quantity-paket-{{ $pkt->id_paket }}" type="number" name="quantity" min="1" max="{{ max(1, intdiv(5, max(1, $pkt->detailPaket->sum('qty')))) }}" value="1" required class="w-16 rounded-lg border border-[#383242] bg-[#16151A] px-2 py-1.5 text-sm text-white">
+                        <button type="submit" class="btn btn-primary btn-sm">Tambah ke Keranjang</button>
+                    </form>
+                @else
+                    <p class="mt-4 text-sm text-[#A7A2AE]">Penjualan paket ditutup.</p>
+                @endif
             </article>
         @endforeach
     </div>

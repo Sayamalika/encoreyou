@@ -110,7 +110,8 @@
     </div>
 </section>
 
-<section id="featured-events" class="scroll-mt-28 pt-20">
+<div id="upcoming-events" class="scroll-mt-28">
+<section id="featured-events" class="pt-20">
 
     <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
 
@@ -201,7 +202,7 @@
 ===================================================== --}}
 @if ($upcomingEvents->isNotEmpty())
 
-    <section id="upcoming-events" class="scroll-mt-28 pt-20">
+    <section id="more-upcoming-events" class="pt-20">
 
         <div>
             <div class="flex items-center gap-2">
@@ -231,5 +232,6 @@
 
 @endif
 
+</div>
 
 @endsection

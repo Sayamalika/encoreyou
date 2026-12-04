@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\JadwalKonser;
 use App\Models\Konser;
+use App\Models\Pesanan;
+use App\Models\Tiket;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class KonserExploreController extends Controller
 {
@@ -63,13 +66,47 @@ class KonserExploreController extends Controller
             abort(404);
         }
 
+        $now = now();
+
         $konser->load([
             'organizer',
             'jadwalKonser' => fn ($q) => $q->orderBy('tanggal')->orderBy('jam_mulai'),
-            'jadwalKonser.kategoriTiket' => fn ($q) => $q->orderBy('harga'),
+            'jadwalKonser.kategoriTiket' => fn ($q) => $q
+                ->orderBy('harga')
+                ->withCount(['tiket as tiket_terjual' => fn ($tiketQuery) => $tiketQuery
+                    ->whereIn('status', [Tiket::STATUS_AKTIF, Tiket::STATUS_CHECKIN])])
+                ->withSum(['pesananKategori as pesanan_pending' => fn ($pesananQuery) => $pesananQuery
+                    ->whereHas('pesanan', fn ($query) => $query
+                        ->where('status', Pesanan::STATUS_MENUNGGU_BAYAR)
+                        ->where('batas_pembayaran', '>', $now))], 'qty'),
             'paket' => fn ($q) => $q->where('status', 'aktif')->orderBy('harga_paket'),
-            'paket.detailPaket.kategoriTiket.jadwalKonser',
+            'paket.detailPaket.kategoriTiket.jadwalKonser.konser',
         ]);
+
+        $kategoriTiket = $konser->jadwalKonser->flatMap(fn ($jadwal) => $jadwal->kategoriTiket);
+        $reservasiPaket = [];
+
+        if ($kategoriTiket->isNotEmpty()) {
+            $reservasiPaket = DB::table('detail_paket')
+                ->join('pesanan_paket', 'pesanan_paket.id_paket', '=', 'detail_paket.id_paket')
+                ->join('pesanan', 'pesanan.id_pesanan', '=', 'pesanan_paket.id_pesanan')
+                ->whereIn('detail_paket.id_kategori', $kategoriTiket->pluck('id_kategori'))
+                ->where('pesanan.status', Pesanan::STATUS_MENUNGGU_BAYAR)
+                ->where('pesanan.batas_pembayaran', '>', $now)
+                ->groupBy('detail_paket.id_kategori')
+                ->selectRaw('detail_paket.id_kategori, SUM(detail_paket.qty * pesanan_paket.qty) as jumlah')
+                ->pluck('jumlah', 'id_kategori');
+        }
+
+        foreach ($kategoriTiket as $kategori) {
+            $kategori->setAttribute('sisa_kuota', max(
+                0,
+                $kategori->kuota
+                    - (int) $kategori->tiket_terjual
+                    - (int) $kategori->pesanan_pending
+                    - (int) ($reservasiPaket[$kategori->id_kategori] ?? 0),
+            ));
+        }
 
         return view('customer.konser.show', [
             'konser' => $konser,

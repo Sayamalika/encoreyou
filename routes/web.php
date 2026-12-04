@@ -2,7 +2,10 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Customer\CartController;
+use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\KonserExploreController;
+use App\Http\Controllers\Customer\PesananController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Organizer;
 use Illuminate\Support\Facades\Auth;
@@ -15,13 +18,31 @@ Route::get('/home', fn () => redirect()->route('home'))->name('home.legacy');
 Route::get('/konser', [KonserExploreController::class, 'index'])->name('konser.index');
 Route::get('/konser/{konser}', [KonserExploreController::class, 'show'])->name('konser.show');
 
+Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+Route::post('/keranjang/kategori/{kategoriTiket}', [CartController::class, 'addCategory'])->name('cart.kategori.store');
+Route::post('/keranjang/paket/{paket}', [CartController::class, 'addPackage'])->name('cart.paket.store');
+Route::patch('/keranjang/{type}/{id}', [CartController::class, 'update'])
+    ->where(['type' => 'kategori|paket', 'id' => '[0-9]+'])
+    ->name('cart.update');
+Route::delete('/keranjang/{type}/{id}', [CartController::class, 'remove'])
+    ->where(['type' => 'kategori|paket', 'id' => '[0-9]+'])
+    ->name('cart.remove');
+Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+
+Route::middleware(['auth', 'role:customer'])
+    ->prefix('akun')->name('customer.')->group(function () {
+        Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
+        Route::get('/pesanan/{pesanan}', [PesananController::class, 'show'])->name('pesanan.show');
+    });
+
 Auth::routes();
 
 Route::get('/daftar-penyelenggara', [RegisterController::class, 'showOrganizerRegistrationForm'])
     ->middleware('guest')
     ->name('organizer.register');
 
-//admin
+// admin
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
@@ -31,6 +52,8 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('/verifikasi/konser/{konser}', [Admin\VerifikasiController::class, 'verifikasiKonser'])->name('verifikasi.konser');
 
         Route::get('/transaksi', [Admin\TransaksiController::class, 'index'])->name('transaksi.index');
+        Route::patch('/transaksi/pesanan/{pesanan}/konfirmasi', [Admin\TransaksiController::class, 'konfirmasiPembayaran'])->name('transaksi.konfirmasi');
+        Route::patch('/transaksi/pesanan/{pesanan}/tolak', [Admin\TransaksiController::class, 'tolakPesanan'])->name('transaksi.tolak');
         Route::patch('/transaksi/refund/{refund}', [Admin\TransaksiController::class, 'prosesRefund'])->name('transaksi.refund');
 
         Route::patch('/pengguna/{pengguna}/toggle', [Admin\PenggunaController::class, 'toggleStatus'])->name('pengguna.toggle');
@@ -41,7 +64,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('kota', Admin\KotaController::class)->except('show')->parameters(['kota' => 'kota']);
     });
 
-//organizer
+// organizer
 Route::middleware(['auth', 'role:organizer'])
     ->prefix('organizer')->name('organizer.')->group(function () {
         Route::get('/dashboard', [Organizer\DashboardController::class, 'index'])->name('dashboard');

@@ -68,11 +68,11 @@
                             <a href="{{ route($routeName) }}" class="nav-link {{ $isActive($pattern) ? '!text-[#F2BE4A]' : '' }}">{{ $label }}</a>
                         @endforeach
                     @else
-                        <a href="{{ route('home') }}/konser" class="nav-link">Jelajahi</a>
-                        <a href="{{ route('home') }}#upcoming-events" class="nav-link">Acara Mendatang</a>
-                        <a href="{{ route('cart.index') }}" class="nav-link">Keranjang ({{ $cartCount }})</a>
+                        <a href="{{ route('konser.index') }}" class="nav-link {{ $isActive('konser.*') ? '!text-[#F2BE4A]' : '' }}">Jelajahi</a>
+                        <a href="{{ route('home') }}#upcoming-events" class="nav-link {{ $isActive('home') ? '!text-[#F2BE4A]' : '' }}">Acara Mendatang</a>
+                        <a href="{{ route('cart.index') }}" class="nav-link {{ $isActive('cart.*|checkout.*') ? '!text-[#F2BE4A]' : '' }}">Keranjang ({{ $cartCount }})</a>
                         @if ($roleName === 'customer')
-                            <a href="{{ route('customer.pesanan.index') }}" class="nav-link">Pesanan</a>
+                            <a href="{{ route('customer.pesanan.index') }}" class="nav-link {{ $isActive('customer.pesanan.*') ? '!text-[#F2BE4A]' : '' }}">Pesanan</a>
                         @endif
                     @endif
                 </nav>
@@ -147,11 +147,11 @@
                         <a href="{{ route($routeName) }}" class="mobile-link {{ $isActive($pattern) ? '!text-[#F2BE4A]' : '' }}">{{ $label }}</a>
                     @endforeach
                 @else
-                    <a href="{{ route('home') }}#featured-events" class="mobile-link">Jelajahi</a>
-                    <a href="{{ route('home') }}#upcoming-events" class="mobile-link">Acara Mendatang</a>
-                    <a href="{{ route('cart.index') }}" class="mobile-link">Keranjang ({{ $cartCount }})</a>
+                    <a href="{{ route('konser.index') }}" class="mobile-link {{ $isActive('konser.*') ? '!text-[#F2BE4A]' : '' }}">Jelajahi</a>
+                    <a href="{{ route('home') }}#upcoming-events" class="mobile-link {{ $isActive('home') ? '!text-[#F2BE4A]' : '' }}">Acara Mendatang</a>
+                    <a href="{{ route('cart.index') }}" class="mobile-link {{ $isActive('cart.*|checkout.*') ? '!text-[#F2BE4A]' : '' }}">Keranjang ({{ $cartCount }})</a>
                     @if ($roleName === 'customer')
-                        <a href="{{ route('customer.pesanan.index') }}" class="mobile-link">Pesanan Saya</a>
+                        <a href="{{ route('customer.pesanan.index') }}" class="mobile-link {{ $isActive('customer.pesanan.*') ? '!text-[#F2BE4A]' : '' }}">Pesanan Saya</a>
                     @endif
                     <a href="{{ route('organizer.register') }}" class="mobile-link !text-[#A996BC]">Jadi Penyelenggara</a>
                 @endif

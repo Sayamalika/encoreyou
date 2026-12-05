@@ -16,7 +16,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -27,14 +26,12 @@ class CheckoutController extends Controller
     {
         $authenticatedUser = Auth::user();
 
-        if ($authenticatedUser !== null) {
-            abort_unless(
-                $authenticatedUser instanceof User
-                    && $authenticatedUser->hasRole(Role::CUSTOMER)
-                    && $authenticatedUser->status === User::STATUS_AKTIF,
-                403,
-            );
-        }
+        abort_unless(
+            $authenticatedUser instanceof User
+                && $authenticatedUser->hasRole(Role::CUSTOMER)
+                && $authenticatedUser->status === User::STATUS_AKTIF,
+            403,
+        );
 
         $cart = session('cart', []);
 
@@ -114,34 +111,21 @@ class CheckoutController extends Controller
     public function store(Request $request, ConcertTicketLimit $ticketLimit): RedirectResponse
     {
         $authenticatedUser = Auth::user();
-        $authenticatedCustomer = $authenticatedUser instanceof User ? $authenticatedUser : null;
-        $rules = [
+        abort_unless(
+            $authenticatedUser instanceof User
+                && $authenticatedUser->hasRole(Role::CUSTOMER)
+                && $authenticatedUser->status === User::STATUS_AKTIF,
+            403,
+        );
+        $authenticatedCustomer = $authenticatedUser;
+
+        $data = $request->validate([
             'id_metode' => [
                 'required',
                 'integer',
                 Rule::exists('metode_pembayaran', 'id_metode')
                     ->where(fn (QueryBuilder $query) => $query->where('status', MetodePembayaran::STATUS_AKTIF)),
             ],
-        ];
-
-        if ($authenticatedUser === null) {
-            $rules = array_merge($rules, [
-                'nama' => ['required', 'string', 'max:100'],
-                'email' => ['required', 'string', 'email', 'max:100', 'unique:users,email'],
-                'no_hp' => ['nullable', 'string', 'max:20'],
-                'password' => ['required', 'string', 'min:8', 'confirmed'],
-            ]);
-        } else {
-            abort_unless(
-                $authenticatedCustomer !== null
-                    && $authenticatedCustomer->hasRole(Role::CUSTOMER)
-                    && $authenticatedCustomer->status === User::STATUS_AKTIF,
-                403,
-            );
-        }
-
-        $data = $request->validate($rules, [
-            'email.unique' => 'Email sudah terdaftar. Silakan masuk untuk melanjutkan checkout.',
         ]);
         $cart = session('cart', []);
 
@@ -150,7 +134,7 @@ class CheckoutController extends Controller
                 ->withErrors(['cart' => 'Keranjang masih kosong.']);
         }
 
-        [$pesanan, $customer] = DB::transaction(function () use ($cart, $data, $authenticatedCustomer, $ticketLimit): array {
+        $pesanan = DB::transaction(function () use ($cart, $data, $authenticatedCustomer, $ticketLimit): Pesanan {
             $directLines = [];
             $packageIds = [];
             $categoryIds = [];
@@ -276,22 +260,8 @@ class CheckoutController extends Controller
                 }
             }
 
-            $customer = $authenticatedCustomer;
-
-            if ($customer === null) {
-                $customerRole = Role::query()->where('nama_role', Role::CUSTOMER)->firstOrFail();
-                $customer = User::create([
-                    'id_role' => $customerRole->id_role,
-                    'nama' => $data['nama'],
-                    'email' => $data['email'],
-                    'password_hash' => Hash::make($data['password']),
-                    'no_hp' => $data['no_hp'] ?? null,
-                    'status' => User::STATUS_AKTIF,
-                ]);
-            }
-
             $customer = User::query()
-                ->whereKey($customer->id_user)
+                ->whereKey($authenticatedCustomer->id_user)
                 ->lockForUpdate()
                 ->firstOrFail();
 
@@ -352,10 +322,9 @@ class CheckoutController extends Controller
                 'status' => Pembayaran::STATUS_PENDING,
             ]);
 
-            return [$pesanan, $customer];
+            return $pesanan;
         }, attempts: 3);
 
-        Auth::login($customer);
         $request->session()->regenerate();
         $request->session()->forget('cart');
 

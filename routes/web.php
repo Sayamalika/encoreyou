@@ -27,20 +27,24 @@ Route::patch('/keranjang/{type}/{id}', [CartController::class, 'update'])
 Route::delete('/keranjang/{type}/{id}', [CartController::class, 'remove'])
     ->where(['type' => 'kategori|paket', 'id' => '[0-9]+'])
     ->name('cart.remove');
-Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
-Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
-
-Route::middleware(['auth', 'role:customer'])
-    ->prefix('akun')->name('customer.')->group(function () {
-        Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
-        Route::get('/pesanan/{pesanan}', [PesananController::class, 'show'])->name('pesanan.show');
-    });
 
 Auth::routes();
 
 Route::get('/daftar-penyelenggara', [RegisterController::class, 'showOrganizerRegistrationForm'])
     ->middleware('guest')
     ->name('organizer.register');
+
+//cust
+    Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+
+    Route::prefix('akun')->name('customer.')->group(function () {
+        Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
+        Route::get('/pesanan/{pesanan}', [PesananController::class, 'show'])->name('pesanan.show');
+    });
+});
+
 
 // admin
 Route::middleware(['auth', 'role:admin'])

@@ -6,14 +6,17 @@ use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\KonserExploreController;
 use App\Http\Controllers\Customer\PesananController;
+use App\Http\Controllers\Customer\TiketController;
+use App\Http\Controllers\Gate\CheckinController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Organizer;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Customer\RefundController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::get('/home', fn () => redirect()->route('home'))->name('home.legacy');
+Route::get('/home', fn() => redirect()->route('home'))->name('home.legacy');
 
 Route::get('/konser', [KonserExploreController::class, 'index'])->name('konser.index');
 Route::get('/konser/{konser}', [KonserExploreController::class, 'show'])->name('konser.show');
@@ -35,13 +38,18 @@ Route::get('/daftar-penyelenggara', [RegisterController::class, 'showOrganizerRe
     ->name('organizer.register');
 
 //cust
-    Route::middleware(['auth', 'role:customer'])->group(function () {
+Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
     Route::prefix('akun')->name('customer.')->group(function () {
         Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
         Route::get('/pesanan/{pesanan}', [PesananController::class, 'show'])->name('pesanan.show');
+        Route::post('/pesanan/{pesanan}/pembayaran', [PesananController::class, 'konfirmasiBayar'])
+            ->name('pesanan.pembayaran.store');
+        Route::get('/tiket', [TiketController::class, 'index'])->name('tiket.index');
+        Route::get('/refund', [RefundController::class, 'index'])->name('refund.index');
+        Route::post('/refund', [RefundController::class, 'store'])->name('refund.store');
     });
 });
 
@@ -91,4 +99,11 @@ Route::middleware(['auth', 'role:organizer'])
 
         Route::post('/konser/{konser}/gate', [Organizer\PenugasanGateController::class, 'store'])->name('konser.gate.store');
         Route::delete('/konser/{konser}/gate/{penugasan}', [Organizer\PenugasanGateController::class, 'destroy'])->name('konser.gate.destroy');
+    });
+
+// petugas gate
+Route::middleware(['auth', 'role:petugas_gate'])
+    ->prefix('gate')->name('gate.')->group(function () {
+        Route::get('/checkin', [CheckinController::class, 'index'])->name('checkin.index');
+        Route::post('/checkin', [CheckinController::class, 'store'])->name('checkin.store');
     });

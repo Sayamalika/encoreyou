@@ -145,9 +145,10 @@ class TransaksiController extends Controller
                 'pesananPaket.paket.detailPaket.kategoriTiket.jadwalKonser',
             ]);
             $concertIds = $lockedPesanan->pesananKategori
+                ->toBase()
                 ->map(fn ($item) => $item->kategoriTiket?->jadwalKonser?->id_konser)
-                ->merge($lockedPesanan->pesananPaket->flatMap(
-                    fn ($item) => $item->paket->detailPaket->map(
+                ->merge($lockedPesanan->pesananPaket->toBase()->flatMap(
+                    fn ($item) => $item->paket->detailPaket->toBase()->map(
                         fn ($detail) => $detail->kategoriTiket?->jadwalKonser?->id_konser,
                     ),
                 ))

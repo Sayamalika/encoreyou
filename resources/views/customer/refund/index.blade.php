@@ -17,7 +17,7 @@
     </div>
 
     @if (session('status'))
-        <div class="rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+        <div data-auto-dismiss class="rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200 transition duration-300 ease-out">
             {{ session('status') }}
         </div>
     @endif

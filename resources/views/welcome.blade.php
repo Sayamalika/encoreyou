@@ -3,7 +3,7 @@
 
 @section('title', 'EncoreYou — Temukan Konser Favoritmu')
 
-@section('meta_description', 'Jelajahi konser dan pertunjukan langsung di EncoreYou. Temukan jadwal, kategori, dan harga tiket tanpa harus login.')
+@section('meta_description', 'Jelajahi konser dan pertunjukan langsung di EncoreYou. Temukan jadwal, kategori, dan harga tiket.')
 
 @section('content')
 

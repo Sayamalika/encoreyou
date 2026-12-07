@@ -16,43 +16,11 @@
         <form method="POST" action="{{ route('checkout.store') }}" class="space-y-5">
             @csrf
 
-            @guest
-                <div>
-                    <label for="nama" class="auth-label">Nama Lengkap</label>
-                    <input id="nama" name="nama" type="text" value="{{ old('nama') }}" maxlength="100" required autocomplete="name" class="auth-input">
-                    @error('nama')<p class="auth-error">{{ $message }}</p>@enderror
-                </div>
-
-                <div>
-                    <label for="email" class="auth-label">Email</label>
-                    <input id="email" name="email" type="email" value="{{ old('email') }}" maxlength="100" required autocomplete="email" class="auth-input">
-                    @error('email')<p class="auth-error">{{ $message }}</p>@enderror
-                    <p class="mt-2 text-xs text-[#A7A2AE]">Email yang sudah terdaftar? <a href="{{ route('login') }}" class="font-bold text-[#F2BE4A] hover:underline">Masuk di sini</a>, keranjangmu tetap tersimpan.</p>
-                </div>
-
-                <div>
-                    <label for="no_hp" class="auth-label">Nomor HP (opsional)</label>
-                    <input id="no_hp" name="no_hp" type="text" value="{{ old('no_hp') }}" maxlength="20" autocomplete="tel" class="auth-input">
-                    @error('no_hp')<p class="auth-error">{{ $message }}</p>@enderror
-                </div>
-
-                <div>
-                    <label for="password" class="auth-label">Buat Password</label>
-                    <input id="password" name="password" type="password" required autocomplete="new-password" class="auth-input">
-                    @error('password')<p class="auth-error">{{ $message }}</p>@enderror
-                </div>
-
-                <div>
-                    <label for="password_confirmation" class="auth-label">Konfirmasi Password</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password" class="auth-input">
-                </div>
-            @else
-                <div class="rounded-lg border border-[#383242] bg-[#16151A] p-4 text-sm">
-                    <p class="font-bold text-white">{{ Auth::user()->nama }}</p>
-                    <p class="mt-1 text-[#A7A2AE]">{{ Auth::user()->email }}</p>
-                    <p class="text-[#A7A2AE]">{{ Auth::user()->no_hp ?: 'Nomor HP belum diisi' }}</p>
-                </div>
-            @endguest
+            <div class="rounded-lg border border-[#383242] bg-[#16151A] p-4 text-sm">
+                <p class="font-bold text-white">{{ Auth::user()->nama }}</p>
+                <p class="mt-1 text-[#A7A2AE]">{{ Auth::user()->email }}</p>
+                <p class="text-[#A7A2AE]">{{ Auth::user()->no_hp ?: 'Nomor HP belum diisi' }}</p>
+            </div>
 
             <div>
                 <label for="id_metode" class="auth-label">Metode Pembayaran</label>

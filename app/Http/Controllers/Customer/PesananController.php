@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Models\Pembayaran;
 use App\Models\Pesanan;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -39,4 +41,40 @@ class PesananController extends Controller
                 && $pesanan->batas_pembayaran->isPast(),
         ]);
     }
+    public function konfirmasiBayar(Request $request, Pesanan $pesanan): RedirectResponse
+{
+    $pesanan = $request->user()
+        ->pesanan()
+        ->with('pembayaran')
+        ->findOrFail($pesanan->id_pesanan);
+
+    if ($pesanan->status !== Pesanan::STATUS_MENUNGGU_BAYAR) {
+        return back()->with('error', 'Pesanan ini tidak sedang menunggu pembayaran.');
+    }
+
+    if ($pesanan->batas_pembayaran->isPast()) {
+        return back()->with('error', 'Batas waktu pembayaran sudah kedaluwarsa.');
+    }
+
+    $pembayaran = $pesanan->pembayaran
+        ->where('status', Pembayaran::STATUS_PENDING)
+        ->first();
+
+    if (! $pembayaran) {
+        return back()->with('error', 'Data pembayaran pending tidak ditemukan.');
+    }
+
+    $validated = $request->validate([
+        'nomor_referensi' => ['required', 'string', 'max:100'],
+    ], [
+        'nomor_referensi.required' => 'Nomor referensi / bukti transfer wajib diisi.',
+    ]);
+
+    $pembayaran->update([
+        'nomor_referensi' => trim($validated['nomor_referensi']),
+        'waktu_bayar' => now(),
+    ]);
+
+    return back()->with('status', 'Konfirmasi pembayaran terkirim. Menunggu verifikasi admin.');
+}
 }

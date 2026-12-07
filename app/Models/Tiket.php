@@ -69,4 +69,14 @@ class Tiket extends Model
     {
         return $this->hasMany(DetailRefund::class, 'id_tiket', 'id_tiket');
     }
+    public function hasActiveOrCompletedRefund(): bool
+    {
+        return $this->detailRefund()
+            ->whereHas('refund', fn ($q) => $q->whereIn('status', [
+                Refund::STATUS_DIAJUKAN,
+                Refund::STATUS_DISETUJUI,
+                Refund::STATUS_SELESAI,
+            ]))
+            ->exists();
+    }
 }

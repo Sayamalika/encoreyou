@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="space-y-6">
-    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+    <div class="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-end sm:p-6">
         <div>
             <p class="text-xs font-extrabold uppercase tracking-[0.25em] text-[#A996BC]">E-Ticket &amp; Check-In</p>
             <h1 class="mt-1 font-display text-4xl font-extrabold uppercase text-white sm:text-5xl">Tiket Saya</h1>

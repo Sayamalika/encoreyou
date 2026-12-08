@@ -10,18 +10,22 @@
 {{-- =====================================================
      HERO SECTION
 ===================================================== --}}
-<section class="relative isolate overflow-hidden rounded-3xl border border-[#383242] bg-gradient-to-br from-[#292331] via-[#1D1B23] to-[#16151A]">
+<section class="relative isolate min-h-[32rem] overflow-hidden rounded-3xl border border-[#383242] bg-[#16151A]">
+    <img
+        src="{{ asset('images/hero-concert.jpg') }}"
+        alt=""
+        aria-hidden="true"
+        fetchpriority="high"
+        class="absolute inset-y-0 right-0 h-full w-full object-cover object-center opacity-80 lg:w-[72%]"
+    >
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-[1] home-hero-overlay"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-[2] hidden home-hero-panel lg:block"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-[3] hidden home-hero-accent-gold lg:block"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-[3] hidden home-hero-accent-purple lg:block"></div>
 
-    {{-- Dekorasi --}}
-    <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full border border-[#A996BC]/10"></div>
-    <div class="pointer-events-none absolute -right-12 -top-12 h-72 w-72 rounded-full border border-[#F2BE4A]/10"></div>
-    <div class="pointer-events-none absolute bottom-0 right-0 h-72 w-72 bg-[#6D5D7D]/10 blur-3xl"></div>
-
-    <div class="relative grid items-center gap-12 px-6 py-14 sm:px-10 sm:py-16 lg:grid-cols-[1.2fr_0.8fr] lg:px-16 lg:py-20">
-
-        {{-- Hero kiri --}}
-        <div>
-            <h1 class="mt-7 max-w-3xl font-display text-5xl font-extrabold uppercase leading-[0.95] tracking-tight text-white sm:text-6xl lg:text-7xl">
+    <div class="relative z-10 flex min-h-[32rem] items-center px-6 py-14 sm:px-10 sm:py-16 lg:min-h-[36rem] lg:px-16">
+        <div class="max-w-3xl">
+            <h1 class="max-w-3xl font-display text-5xl font-extrabold uppercase leading-[0.95] tracking-tight text-white sm:text-6xl lg:text-7xl">
                 Temukan konser.
                 <span class="mt-2 block text-[#F2BE4A]">
                     Ciptakan cerita.
@@ -45,68 +49,6 @@
                 </a>
             </div>
         </div>
-
-        {{-- Hero kanan: ilustrasi tiket --}}
-        <div class="relative mx-auto hidden w-full max-w-sm lg:block">
-
-            <div class="absolute inset-0 rounded-full bg-[#6D5D7D]/30 blur-3xl"></div>
-
-            <div class="relative rotate-3 overflow-hidden rounded-2xl border border-[#A996BC]/30 bg-[#211D29] p-7 shadow-2xl">
-
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold tracking-[0.3em] text-[#F2BE4A]">
-                        ENCOREYOU
-                    </span>
-
-                    <span class="rounded-full bg-[#F2BE4A]/10 px-3 py-1 text-[9px] font-bold tracking-wider text-[#F2BE4A]">
-                        LIVE EVENT
-                    </span>
-                </div>
-
-                <div class="my-12">
-                    <p class="text-[10px] font-bold uppercase tracking-[0.3em] text-[#A996BC]">
-                        Feel the moment
-                    </p>
-
-                    <h2 class="mt-3 font-display text-6xl font-extrabold uppercase leading-[0.85] text-white">
-                        Live
-                        <span class="block text-[#F2BE4A]">Your</span>
-                        Moment.
-                    </h2>
-                </div>
-
-                <div class="border-t border-dashed border-[#A996BC]/50 pt-5">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-[9px] font-bold uppercase tracking-wider text-[#A7A2AE]">
-                                Discover
-                            </p>
-                            <p class="mt-1 text-sm font-bold text-white">
-                                Your next experience
-                            </p>
-                        </div>
-
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F2BE4A] text-[#16151A]">
-                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path d="M9 18V5l12-2v13"/>
-                                <circle cx="6" cy="18" r="3"/>
-                                <circle cx="18" cy="16" r="3"/>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="absolute -bottom-5 -left-8 rounded-xl border border-[#F2BE4A]/30 bg-[#16151A] px-5 py-3 shadow-xl">
-                <p class="text-[9px] font-bold uppercase tracking-widest text-[#A7A2AE]">
-                    Explore without limits
-                </p>
-                <p class="mt-1 text-sm font-extrabold text-[#F2BE4A]">
-                    Your next show awaits.
-                </p>
-            </div>
-        </div>
-
     </div>
 </section>
 

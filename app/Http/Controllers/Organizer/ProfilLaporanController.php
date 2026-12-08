@@ -35,7 +35,6 @@ class ProfilLaporanController extends Controller
 
                     $rows[] = [
                         'konser' => $k->nama_konser,
-                        'sponsor' => $k->nominal_sponsor,
                         'jadwal' => $j->tanggal->format('d M Y') . ($j->sesi ? " ({$j->sesi})" : ''),
                         'lokasi' => $j->lokasi . ($j->kota ? ", {$j->kota}" : ''),
                         'kategori' => $kat->nama_kategori,

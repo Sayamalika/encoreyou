@@ -6,6 +6,11 @@
 @php
     $kotaOptions = $daftarKota->all();
     $allKategoris = $konser->jadwalKonser->flatMap(fn ($j) => $j->kategoriTiket->map(fn ($k) => ['kat' => $k, 'jadwal' => $j]));
+    $catatanClass = match ($konser->status) {
+        'disetujui' => 'text-green-300',
+        'ditolak' => 'text-red-300',
+        default => 'text-[#A7A2AE]',
+    };
 @endphp
 
 <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
@@ -16,11 +21,10 @@
             @include('partials.status-badge', ['status' => $konser->status])
             @if ($konser->genre)<span>Genre: <strong class="text-white">{{ $konser->genre }}</strong></span>@endif
             <span>Batas usia: <strong class="text-white">{{ $konser->batas_usia ?: 'Semua Umur' }}</strong></span>
-            <span>Sponsor: <strong class="font-mono text-[#F2BE4A]">Rp{{ number_format($konser->nominal_sponsor, 0, ',', '.') }}</strong></span>
         </div>
         @if ($konser->lineup)<p class="mt-2 text-sm text-[#A7A2AE]">Lineup: {{ $konser->lineup }}</p>@endif
         @if ($konser->catatan_verifikasi)
-            <p class="mt-2 text-sm font-semibold text-red-300">Catatan verifikasi: {{ $konser->catatan_verifikasi }}</p>
+            <p class="mt-2 text-sm font-semibold {{ $catatanClass }}">Catatan verifikasi: {{ $konser->catatan_verifikasi }}</p>
         @endif
     </div>
     <div class="flex flex-wrap gap-2">
@@ -94,17 +98,31 @@
 
         <div class="tbl-wrap self-start">
             <table class="tbl">
-                <thead><tr><th>Tanggal &amp; Sesi</th><th>Lokasi &amp; Alamat</th><th>Waktu</th><th></th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>Tanggal &amp; Sesi</th>
+                        <th>Lokasi &amp; Alamat</th>
+                        <th>Waktu</th>
+                        <th class="w-[100px]"></th>
+                    </tr>
+                </thead>
                 <tbody>
                     @forelse ($konser->jadwalKonser as $j)
                         <tr>
-                            <td class="whitespace-nowrap">{{ $j->tanggal->format('d M Y') }}<br><span class="muted">{{ $j->sesi ?: '-' }}</span></td>
-                            <td>
-                                <strong class="text-white">{{ $j->lokasi }}</strong> <span class="text-[#A996BC]">&middot; {{ $j->kota }}</span><br>
+                            <td class="align-top whitespace-nowrap">
+                                <div class="font-semibold text-white">{{ $j->tanggal->format('d M Y') }}</div>
+                                <div class="muted">{{ $j->sesi ?: '-' }}</div>
+                            </td>
+                            <td class="align-top">
+                                <strong class="text-white">{{ $j->lokasi }}</strong>
+                                <span class="text-[#A996BC]">&middot; {{ $j->kota }}</span><br>
                                 <span class="muted">{{ $j->alamat }}</span>
                             </td>
-                            <td class="whitespace-nowrap">Gate {{ substr($j->jam_buka, 0, 5) }}<br>Mulai {{ substr($j->jam_mulai, 0, 5) }}</td>
-                            <td class="text-right">
+                            <td class="align-top whitespace-nowrap">
+                                <div>Gate {{ substr($j->jam_buka, 0, 5) }}</div>
+                                <div class="muted">Mulai {{ substr($j->jam_mulai, 0, 5) }}</div>
+                            </td>
+                            <td class="align-top text-right">
                                 @include('partials.delete-form', ['action' => route('organizer.konser.jadwal.destroy', [$konser, $j]), 'confirm' => 'Hapus jadwal ini?'])
                             </td>
                         </tr>
@@ -124,7 +142,7 @@
                 @csrf
                 <div class="field">
                     <label class="field-label" for="id_jadwal">Jadwal Konser</label>
-                    <select id="id_jadwal" name="id_jadwal" class="field-input" required>
+                    <select id="id_jadwal" name="id_jadwal" class="field-input" required @disabled($konser->jadwalKonser->isEmpty())>
                         @foreach ($konser->jadwalKonser as $j)
                             <option value="{{ $j->id_jadwal }}" @selected((string) old('id_jadwal') === (string) $j->id_jadwal)>
                                 {{ $j->tanggal->format('d M Y') }} · {{ $j->lokasi }} ({{ $j->kota }}){{ $j->sesi ? " [{$j->sesi}]" : '' }}
@@ -159,16 +177,32 @@
 
         <div class="tbl-wrap self-start">
             <table class="tbl">
-                <thead><tr><th>Jadwal</th><th>Kategori</th><th>Harga</th><th>Kuota</th><th></th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>Jadwal</th>
+                        <th>Kategori</th>
+                        <th>Harga</th>
+                        <th>Kuota</th>
+                        <th class="w-[100px]"></th>
+                    </tr>
+                </thead>
                 <tbody>
                     @forelse ($allKategoris as $item)
                         @php $j = $item['jadwal']; $kat = $item['kat']; @endphp
                         <tr>
-                            <td class="whitespace-nowrap">{{ $j->tanggal->format('d M Y') }}<br><span class="muted">{{ $j->lokasi }}, {{ $j->kota }}</span></td>
-                            <td><strong class="text-white">{{ $kat->nama_kategori }}</strong><br><span class="muted">{{ $kat->deskripsi }}</span></td>
-                            <td class="whitespace-nowrap font-mono">Rp{{ number_format($kat->harga, 0, ',', '.') }}</td>
-                            <td class="font-mono">{{ $kat->kuota }}</td>
-                            <td class="text-right">
+                            <td class="align-top whitespace-nowrap">
+                                <div class="font-semibold text-white">{{ $j->tanggal->format('d M Y') }}</div>
+                                <div class="muted">{{ $j->lokasi }}, {{ $j->kota }}</div>
+                            </td>
+                            <td class="align-top">
+                                <strong class="text-white">{{ $kat->nama_kategori }}</strong>
+                                @if ($kat->deskripsi)
+                                    <br><span class="muted">{{ $kat->deskripsi }}</span>
+                                @endif
+                            </td>
+                            <td class="align-top whitespace-nowrap font-mono">Rp{{ number_format($kat->harga, 0, ',', '.') }}</td>
+                            <td class="align-top whitespace-nowrap font-mono">{{ number_format($kat->kuota, 0, ',', '.') }}</td>
+                            <td class="align-top text-right">
                                 @include('partials.delete-form', ['action' => route('organizer.konser.kategori.destroy', [$konser, $kat]), 'confirm' => 'Hapus kategori tiket ini?'])
                             </td>
                         </tr>
@@ -201,8 +235,8 @@
                     <div class="field">
                         <label class="field-label" for="status_paket">Status</label>
                         <select id="status_paket" name="status" class="field-input">
-                            <option value="aktif">Aktif</option>
-                            <option value="nonaktif">Nonaktif</option>
+                            <option value="aktif" @selected(old('status', 'aktif') === 'aktif')>Aktif</option>
+                            <option value="nonaktif" @selected(old('status') === 'nonaktif')>Nonaktif</option>
                         </select>
                     </div>
                 </div>
@@ -214,13 +248,13 @@
                 <div class="field">
                     <span class="field-label">Isi Kategori Tiket</span>
                     <div id="paket-items" class="space-y-2">
-                        <div class="paket-row grid grid-cols-[1fr_80px_auto] gap-2">
-                            <select name="items[0][id_kategori]" class="field-input" required>
+                        <div class="paket-row grid grid-cols-[1fr_80px_auto] items-center gap-2">
+                            <select name="items[0][id_kategori]" class="field-input" required @disabled($allKategoris->isEmpty())>
                                 @foreach ($allKategoris as $item)
                                     <option value="{{ $item['kat']->id_kategori }}">{{ $item['jadwal']->tanggal->format('d/m') }} · {{ $item['kat']->nama_kategori }}</option>
                                 @endforeach
                             </select>
-                            <input type="number" name="items[0][jumlah]" class="field-input" min="1" value="2" required aria-label="Jumlah">
+                            <input type="number" name="items[0][jumlah]" class="field-input" min="1" value="2" required aria-label="Jumlah" @disabled($allKategoris->isEmpty())>
                             <span></span>
                         </div>
                     </div>
@@ -240,23 +274,33 @@
 
         <div class="tbl-wrap self-start">
             <table class="tbl">
-                <thead><tr><th>Paket</th><th>Komposisi</th><th>Harga</th><th>Status</th><th></th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>Paket</th>
+                        <th>Komposisi</th>
+                        <th>Harga</th>
+                        <th>Status</th>
+                        <th class="w-[160px]"></th>
+                    </tr>
+                </thead>
                 <tbody>
                     @forelse ($konser->paket as $pkt)
                         <tr>
-                            <td>
+                            <td class="align-top">
                                 <strong class="text-white">{{ $pkt->nama_paket }}</strong>
-                                <span class="badge badge-muted ml-1">{{ $pkt->jenis }}</span><br>
-                                <span class="muted">{{ $pkt->deskripsi }}</span>
+                                <span class="badge badge-muted ml-1">{{ $pkt->jenis }}</span>
+                                @if ($pkt->deskripsi)
+                                    <br><span class="muted">{{ $pkt->deskripsi }}</span>
+                                @endif
                             </td>
-                            <td>
+                            <td class="align-top">
                                 @foreach ($pkt->detailPaket as $dp)
                                     <div class="text-xs">{{ $dp->qty }}x {{ $dp->kategoriTiket->nama_kategori ?? '-' }}</div>
                                 @endforeach
                             </td>
-                            <td class="whitespace-nowrap font-mono">Rp{{ number_format($pkt->harga_paket, 0, ',', '.') }}</td>
-                            <td>@include('partials.status-badge', ['status' => $pkt->status])</td>
-                            <td>
+                            <td class="align-top whitespace-nowrap font-mono">Rp{{ number_format($pkt->harga_paket, 0, ',', '.') }}</td>
+                            <td class="align-top">@include('partials.status-badge', ['status' => $pkt->status])</td>
+                            <td class="align-top">
                                 <div class="flex justify-end gap-2">
                                     <form method="POST" action="{{ route('organizer.konser.paket.toggle', [$konser, $pkt]) }}">
                                         @csrf
@@ -285,8 +329,11 @@
             addBtn.addEventListener('click', function () {
                 var first = wrap.querySelector('.paket-row');
                 var row = first.cloneNode(true);
-                row.querySelector('select').name = 'items[' + index + '][id_kategori]';
+                var sel = row.querySelector('select');
+                sel.disabled = false;
+                sel.name = 'items[' + index + '][id_kategori]';
                 var qty = row.querySelector('input');
+                qty.disabled = false;
                 qty.name = 'items[' + index + '][jumlah]';
                 qty.value = 1;
                 var remove = document.createElement('button');
@@ -310,7 +357,7 @@
                 @csrf
                 <div class="field">
                     <label class="field-label" for="gate_jadwal">Jadwal Konser</label>
-                    <select id="gate_jadwal" name="id_jadwal" class="field-input" required>
+                    <select id="gate_jadwal" name="id_jadwal" class="field-input" required @disabled($konser->jadwalKonser->isEmpty())>
                         @foreach ($konser->jadwalKonser as $j)
                             <option value="{{ $j->id_jadwal }}">{{ $j->tanggal->format('d M Y') }} · {{ $j->lokasi }} ({{ $j->kota }})</option>
                         @endforeach
@@ -318,7 +365,7 @@
                 </div>
                 <div class="field">
                     <label class="field-label" for="id_petugas">Akun Petugas Gate</label>
-                    <select id="id_petugas" name="id_petugas" class="field-input" required>
+                    <select id="id_petugas" name="id_petugas" class="field-input" required @disabled($petugasUsers->isEmpty())>
                         @foreach ($petugasUsers as $pu)
                             <option value="{{ $pu->id_user }}">{{ $pu->nama }} ({{ $pu->email }})</option>
                         @endforeach
@@ -337,17 +384,30 @@
 
         <div class="tbl-wrap self-start">
             <table class="tbl">
-                <thead><tr><th>Jadwal</th><th>Petugas</th><th>Posisi Gate</th><th></th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>Jadwal</th>
+                        <th>Petugas</th>
+                        <th>Posisi Gate</th>
+                        <th class="w-[100px]"></th>
+                    </tr>
+                </thead>
                 <tbody>
                     @php $adaGate = false; @endphp
                     @foreach ($konser->jadwalKonser as $j)
                         @foreach ($j->penugasanGate as $pg)
                             @php $adaGate = true; @endphp
                             <tr>
-                                <td class="whitespace-nowrap">{{ $j->tanggal->format('d M Y') }}<br><span class="muted">{{ $j->lokasi }}, {{ $j->kota }}</span></td>
-                                <td>{{ $pg->petugas->nama ?? '-' }}<br><span class="muted">{{ $pg->petugas->email ?? '' }}</span></td>
-                                <td>{{ $pg->nama_gate ?: '-' }}</td>
-                                <td class="text-right">
+                                <td class="align-top whitespace-nowrap">
+                                    <div class="font-semibold text-white">{{ $j->tanggal->format('d M Y') }}</div>
+                                    <div class="muted">{{ $j->lokasi }}, {{ $j->kota }}</div>
+                                </td>
+                                <td class="align-top">
+                                    <div class="font-semibold text-white">{{ $pg->petugas->nama ?? '-' }}</div>
+                                    <div class="muted">{{ $pg->petugas->email ?? '' }}</div>
+                                </td>
+                                <td class="align-top">{{ $pg->nama_gate ?: '-' }}</td>
+                                <td class="align-top text-right">
                                     @include('partials.delete-form', ['action' => route('organizer.konser.gate.destroy', [$konser, $pg]), 'confirm' => 'Hapus penugasan gate ini?'])
                                 </td>
                             </tr>

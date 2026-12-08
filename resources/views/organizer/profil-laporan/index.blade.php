@@ -64,7 +64,7 @@
         <table class="tbl !min-w-[1000px]">
             <thead>
                 <tr>
-                    <th>Konser</th><th>Sponsor</th><th>Jadwal &amp; Lokasi</th><th>Kategori</th>
+                    <th>Konser</th><th>Jadwal &amp; Lokasi</th><th>Kategori</th>
                     <th class="text-right">Kuota</th><th class="text-right">Terjual</th><th class="text-right">Sisa</th>
                     <th class="text-right">Check-in</th><th class="text-right">Refund</th><th class="text-right">Omzet</th>
                 </tr>
@@ -73,7 +73,6 @@
                 @forelse ($rows as $row)
                     <tr>
                         <td class="font-bold text-white">{{ $row['konser'] }}</td>
-                        <td class="whitespace-nowrap font-mono">Rp{{ number_format($row['sponsor'], 0, ',', '.') }}</td>
                         <td>{{ $row['jadwal'] }}<br><span class="muted">{{ $row['lokasi'] }}</span></td>
                         <td>{{ $row['kategori'] }}</td>
                         <td class="text-right font-mono">{{ $row['kuota'] }}</td>

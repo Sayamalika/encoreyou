@@ -183,6 +183,6 @@ class KonserController extends Controller
         ]);
 
         return redirect()->route('organizer.konser.show', $konser)
-            ->with('status', 'Konser berhasil diajukan ke Admin untuk verifikasi & penentuan sponsor.');
+            ->with('status', 'Konser berhasil diajukan ke Admin untuk verifikasi');
     }
 }

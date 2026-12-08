@@ -28,7 +28,6 @@ class Konser extends Model
         'deskripsi',
         'syarat_ketentuan',
         'poster',
-        'nominal_sponsor',
         'status',
         'id_admin_verifikator',
         'tgl_pengajuan',
@@ -39,7 +38,6 @@ class Konser extends Model
     protected function casts(): array
     {
         return [
-            'nominal_sponsor' => 'decimal:2',
             'tgl_pengajuan' => 'datetime',
             'tgl_verifikasi' => 'datetime',
         ];

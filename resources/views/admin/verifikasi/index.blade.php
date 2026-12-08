@@ -6,12 +6,12 @@
 <div class="page-head">
     <div>
         <h1 class="page-title">Verifikasi Pengajuan</h1>
-        <p class="page-sub">Setujui atau tolak organizer dan konser, lalu tentukan nominal sponsor.</p>
+        <p class="page-sub">Setujui atau tolak pengajuan organizer dan konser.</p>
     </div>
 </div>
 
 <nav class="tab-bar">
-    <a href="{{ route('admin.verifikasi.index', ['tab' => 'konser']) }}" class="tab-link {{ $tab === 'konser' ? 'tab-link-active' : '' }}">Konser &amp; Sponsor</a>
+    <a href="{{ route('admin.verifikasi.index', ['tab' => 'konser']) }}" class="tab-link {{ $tab === 'konser' ? 'tab-link-active' : '' }}">Konser</a>
     <a href="{{ route('admin.verifikasi.index', ['tab' => 'organizer']) }}" class="tab-link {{ $tab === 'organizer' ? 'tab-link-active' : '' }}">Organizer</a>
 </nav>
 
@@ -23,47 +23,47 @@
                     <th>Konser &amp; Organizer</th>
                     <th>Jadwal &amp; Lokasi</th>
                     <th>Tiket</th>
-                    <th>Sponsor</th>
                     <th>Status</th>
-                    <th class="w-[300px]">Keputusan Admin</th>
+                    <th class="w-[280px]">Aksi Verifikasi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($konsers as $k)
+                    @php
+                        $catatanClass = match ($k->status) {
+                            'disetujui' => 'text-green-300',
+                            'ditolak' => 'text-red-300',
+                            default => 'text-[#A7A2AE]',
+                        };
+                    @endphp
                     <tr>
-                        <td>
+                        <td class="align-top">
                             <div class="font-bold text-white">{{ $k->nama_konser }}</div>
                             <div class="muted mt-1">Organizer: {{ $k->organizer->nama_organizer ?? '-' }} &middot; {{ $k->genre ?: 'Umum' }} ({{ $k->batas_usia ?: 'Semua Umur' }})</div>
-                            @if ($k->lineup)<div class="muted">Lineup: {{ $k->lineup }}</div>@endif
+                            @if ($k->lineup)<div class="muted mt-0.5">Lineup: {{ $k->lineup }}</div>@endif
                             @if ($k->catatan_verifikasi)
-                                <div class="mt-1 text-xs font-semibold text-red-300">Catatan: {{ $k->catatan_verifikasi }}</div>
+                                <div class="mt-1.5 text-xs font-semibold {{ $catatanClass }}">Catatan: {{ $k->catatan_verifikasi }}</div>
                             @endif
                         </td>
-                        <td>
+                        <td class="align-top">
                             @foreach ($k->jadwalKonser as $j)
-                                <div class="mb-2 text-xs">
+                                <div class="mb-2 last:mb-0 text-xs">
                                     <strong class="text-white">{{ $j->tanggal->format('d M Y') }}</strong> ({{ substr($j->jam_mulai, 0, 5) }})<br>
                                     {{ $j->lokasi }}{{ $j->kota ? ', ' . $j->kota : '' }}
                                     @if ($j->alamat)<br><span class="text-[#A7A2AE]">{{ $j->alamat }}</span>@endif
                                 </div>
                             @endforeach
                         </td>
-                        <td>
+                        <td class="align-top">
                             @foreach ($k->kategoriTiket as $kat)
-                                <div class="text-xs">{{ $kat->nama_kategori }}: <span class="font-mono">Rp{{ number_format($kat->harga, 0, ',', '.') }}</span> ({{ $kat->kuota }})</div>
+                                <div class="mb-1 last:mb-0 text-xs">{{ $kat->nama_kategori }}: <span class="font-mono">Rp{{ number_format($kat->harga, 0, ',', '.') }}</span> ({{ $kat->kuota }})</div>
                             @endforeach
                         </td>
-                        <td class="whitespace-nowrap font-mono">Rp{{ number_format($k->nominal_sponsor, 0, ',', '.') }}</td>
-                        <td>@include('partials.status-badge', ['status' => $k->status])</td>
-                        <td>
+                        <td class="align-top">@include('partials.status-badge', ['status' => $k->status])</td>
+                        <td class="align-top">
                             <form method="POST" action="{{ route('admin.verifikasi.konser', $k) }}" class="flex flex-col gap-2">
                                 @csrf
                                 @method('PATCH')
-                                <div class="flex items-center gap-2">
-                                    <span class="muted whitespace-nowrap">Sponsor Rp</span>
-                                    <input type="number" name="nominal_sponsor" class="field-input !py-1.5" min="0" step="1000"
-                                           value="{{ old('nominal_sponsor', (int) $k->nominal_sponsor) }}">
-                                </div>
                                 <input type="text" name="catatan_verifikasi" class="field-input !py-1.5"
                                        placeholder="Catatan (wajib jika ditolak)" value="{{ $k->catatan_verifikasi }}">
                                 <div class="flex gap-2">
@@ -74,7 +74,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="tbl-empty">Belum ada konser yang diajukan.</td></tr>
+                    <tr><td colspan="5" class="tbl-empty">Belum ada konser yang diajukan.</td></tr>
                 @endforelse
             </tbody>
         </table>

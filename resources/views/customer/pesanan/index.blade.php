@@ -22,13 +22,6 @@
                     <td class="whitespace-nowrap">{{ $pesanan->tgl_pesanan?->format('d/m/Y H:i') }}</td>
                     <td class="whitespace-nowrap font-mono">Rp{{ number_format((float) $pesanan->total_bayar, 0, ',', '.') }}</td>
                     <td>
-                        @if ($pesanan->status === \App\Models\Pesanan::STATUS_MENUNGGU_BAYAR && $pesanan->batas_pembayaran->isPast())
-                            <span class="badge badge-bad">kedaluwarsa</span>
-                        @else
-                            @include('partials.status-badge', ['status' => $pesanan->status])
-                        @endif
-                    </td>
-                    <td>
                         @foreach ($pesanan->pembayaran as $pembayaran)
                             <div>{{ $pembayaran->metodePembayaran?->nama_metode ?? '-' }}</div>
                             @include('partials.status-badge', ['status' => $pembayaran->status])

@@ -31,13 +31,28 @@ Route::delete('/keranjang/{type}/{id}', [CartController::class, 'remove'])
     ->where(['type' => 'kategori|paket', 'id' => '[0-9]+'])
     ->name('cart.remove');
 
+Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+
+// customer
+Route::middleware(['auth', 'role:customer'])
+    ->prefix('akun')->name('customer.')->group(function () {
+        Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
+        Route::get('/pesanan/{pesanan}', [PesananController::class, 'show'])->name('pesanan.show');
+        Route::post('/pesanan/{pesanan}/pembayaran', [PesananController::class, 'konfirmasiBayar'])
+            ->name('pesanan.pembayaran.store');
+        Route::get('/tiket', [TiketController::class, 'index'])->name('tiket.index');
+        Route::get('/refund', [RefundController::class, 'index'])->name('refund.index');
+        Route::post('/refund', [RefundController::class, 'store'])->name('refund.store');
+    });
+
+
 Auth::routes();
 
 Route::get('/daftar-penyelenggara', [RegisterController::class, 'showOrganizerRegistrationForm'])
     ->middleware('guest')
     ->name('organizer.register');
 
-//cust
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
@@ -64,8 +79,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('/verifikasi/konser/{konser}', [Admin\VerifikasiController::class, 'verifikasiKonser'])->name('verifikasi.konser');
 
         Route::get('/transaksi', [Admin\TransaksiController::class, 'index'])->name('transaksi.index');
-        Route::patch('/transaksi/pesanan/{pesanan}/konfirmasi', [Admin\TransaksiController::class, 'konfirmasiPembayaran'])->name('transaksi.konfirmasi');
-        Route::patch('/transaksi/pesanan/{pesanan}/tolak', [Admin\TransaksiController::class, 'tolakPesanan'])->name('transaksi.tolak');
+        Route::get('/transaksi/pesanan/{pesanan}', [Admin\TransaksiController::class, 'show'])->name('transaksi.show');
         Route::patch('/transaksi/refund/{refund}', [Admin\TransaksiController::class, 'prosesRefund'])->name('transaksi.refund');
 
         Route::patch('/pengguna/{pengguna}/toggle', [Admin\PenggunaController::class, 'toggleStatus'])->name('pengguna.toggle');

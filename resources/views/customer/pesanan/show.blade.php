@@ -121,6 +121,7 @@
         @else
             <p class="text-sm text-[#A7A2AE]">Klik tombol <strong>Pembayaran Selesai</strong> di atas untuk menerbitkan e-ticket Anda.</p>
         @endif
+
     </section>
 </div>
 @endsection

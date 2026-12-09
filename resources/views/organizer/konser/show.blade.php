@@ -40,9 +40,9 @@
 </div>
 
 <nav class="tab-bar">
-    @foreach (['jadwal' => 'Jadwal & Lokasi', 'tiket' => 'Kategori Tiket', 'paket' => 'Paket Bundling', 'gate' => 'Petugas Gate'] as $key => $label)
+    @foreach (['jadwal' => 'Jadwal & Lokasi', 'tiket' => 'Kategori Tiket', 'paket' => 'Paket Bundling', 'gate' => 'Petugas Gate'] as $key => $tablabel)
         <a href="{{ route('organizer.konser.show', ['konser' => $konser, 'tab' => $key]) }}"
-           class="tab-link {{ $tab === $key ? 'tab-link-active' : '' }}">{{ $label }}</a>
+           class="tab-link {{ $tab === $key ? 'tab-link-active' : '' }}">{{ $tablabel }}</a>
     @endforeach
 </nav>
 

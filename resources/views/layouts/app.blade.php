@@ -51,6 +51,9 @@
                 ['Konser Saya', 'organizer.konser.index', 'organizer.konser.*'],
                 ['Profil & Laporan', 'organizer.profil-laporan.index', 'organizer.profil-laporan.*'],
             ],
+            'petugas_gate' => [
+                ['Check-In', 'gate.checkin.index', 'gate.checkin.*'],
+            ],
             default => [['Jelajahi', 'konser.index', 'konser.*']],
         };
         $menu = array_values(array_filter($menu, fn($item) => Route::has($item[1])));
@@ -70,7 +73,7 @@
                 </a>
 
                 <nav aria-label="Navigasi utama" class="hidden items-center gap-6 xl:flex">
-                    @if ($roleName === 'admin' || $roleName === 'organizer')
+                    @if (in_array($roleName, ['admin', 'organizer', 'petugas_gate'], true))
                         @foreach ($menu as [$label, $routeName, $pattern])
                             <a href="{{ route($routeName) }}"
                                 class="nav-link {{ $isActive($pattern) ? '!text-[#F2BE4A]' : '' }}">{{ $label }}</a>
@@ -97,7 +100,8 @@
             </div>
 
             {{-- Tengah: Kolom pencarian --}}
-            <div class="hidden max-w-[440px] flex-1 md:flex lg:max-w-[480px]">
+            <div
+                class="{{ $roleName === 'petugas_gate' ? 'hidden' : 'hidden max-w-[440px] flex-1 md:flex lg:max-w-[480px]' }}">
                 <form role="search" method="GET" action="{{ route('konser.index') }}" class="relative w-full">
                     <label for="navbar-search-desktop" class="sr-only">Cari acara</label>
                     <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9F8CB3]"
@@ -114,7 +118,7 @@
 
             {{-- Kanan (desktop): organizer, autentikasi --}}
             <div class="hidden shrink-0 items-center gap-3 lg:flex">
-                @if (!in_array($roleName, ['admin', 'organizer'], true))
+                @if (!in_array($roleName, ['admin', 'organizer', 'petugas_gate'], true))
                     <a href="{{ route('organizer.register') }}"
                         class="whitespace-nowrap px-2.5 py-2 text-sm font-semibold text-[#ECE9F1] transition-colors hover:text-[#F2BE4A]">
                         Jadi Penyelenggara
@@ -164,15 +168,17 @@
 
         {{-- Drawer mobile --}}
         <div id="mobile-menu" class="hidden border-t border-[#2E2937] bg-[#16151A] px-4 pb-5 pt-4 lg:hidden">
-            <form role="search" method="GET" action="{{ route('konser.index') }}" class="mb-3 md:hidden">
-                <label for="navbar-search-mobile" class="sr-only">Cari acara</label>
-                <input id="navbar-search-mobile" type="search" name="q" value="{{ request('q') }}"
-                    placeholder="Cari acara..."
-                    class="h-11 w-full rounded-lg border border-[#383242] bg-[#1F1D25] px-3 text-sm text-[#F7F5F9] placeholder:text-[#A7A2AE] focus:border-[#7C6B8E] focus:outline-none focus:ring-2 focus:ring-[#F2BE4A]/35">
-            </form>
+            @if ($roleName !== 'petugas_gate')
+                <form role="search" method="GET" action="{{ route('konser.index') }}" class="mb-3 md:hidden">
+                    <label for="navbar-search-mobile" class="sr-only">Cari acara</label>
+                    <input id="navbar-search-mobile" type="search" name="q" value="{{ request('q') }}"
+                        placeholder="Cari acara..."
+                        class="h-11 w-full rounded-lg border border-[#383242] bg-[#1F1D25] px-3 text-sm text-[#F7F5F9] placeholder:text-[#A7A2AE] focus:border-[#7C6B8E] focus:outline-none focus:ring-2 focus:ring-[#F2BE4A]/35">
+                </form>
+            @endif
 
             <nav aria-label="Navigasi mobile" class="flex flex-col gap-1">
-                @if ($roleName === 'admin' || $roleName === 'organizer')
+                @if (in_array($roleName, ['admin', 'organizer', 'petugas_gate'], true))
                     @foreach ($menu as [$label, $routeName, $pattern])
                         <a href="{{ route($routeName) }}"
                             class="mobile-link {{ $isActive($pattern) ? '!text-[#F2BE4A]' : '' }}">{{ $label }}</a>

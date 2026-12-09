@@ -30,7 +30,7 @@ Route::patch('/keranjang/{type}/{id}', [CartController::class, 'update'])
 Route::delete('/keranjang/{type}/{id}', [CartController::class, 'remove'])
     ->where(['type' => 'kategori|paket', 'id' => '[0-9]+'])
     ->name('cart.remove');
-<<<<<<< HEAD
+
 Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
@@ -45,8 +45,7 @@ Route::middleware(['auth', 'role:customer'])
         Route::get('/refund', [RefundController::class, 'index'])->name('refund.index');
         Route::post('/refund', [RefundController::class, 'store'])->name('refund.store');
     });
-=======
->>>>>>> 76c894715e26ef5daa6b2a93f04555d14b4ec9a3
+
 
 Auth::routes();
 
@@ -55,13 +54,18 @@ Route::get('/daftar-penyelenggara', [RegisterController::class, 'showOrganizerRe
     ->name('organizer.register');
 
 //cust
-    Route::middleware(['auth', 'role:customer'])->group(function () {
+Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
     Route::prefix('akun')->name('customer.')->group(function () {
         Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
         Route::get('/pesanan/{pesanan}', [PesananController::class, 'show'])->name('pesanan.show');
+        Route::post('/pesanan/{pesanan}/pembayaran', [PesananController::class, 'konfirmasiBayar'])
+            ->name('pesanan.pembayaran.store');
+        Route::get('/tiket', [TiketController::class, 'index'])->name('tiket.index');
+        Route::get('/refund', [RefundController::class, 'index'])->name('refund.index');
+        Route::post('/refund', [RefundController::class, 'store'])->name('refund.store');
     });
 });
 

@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="space-y-8">
-    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+    <div class="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-end sm:p-6">
         <div>
             <p class="text-xs font-extrabold uppercase tracking-[0.25em] text-[#A996BC]">Pengembalian Dana</p>
             <h1 class="mt-1 font-display text-4xl font-extrabold uppercase text-white sm:text-5xl">Refund Tiket</h1>
@@ -17,7 +17,7 @@
     </div>
 
     @if (session('status'))
-        <div class="rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+        <div data-auto-dismiss class="rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200 transition duration-300 ease-out">
             {{ session('status') }}
         </div>
     @endif

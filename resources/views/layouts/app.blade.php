@@ -76,10 +76,10 @@
                                 class="nav-link {{ $isActive($pattern) ? '!text-[#F2BE4A]' : '' }}">{{ $label }}</a>
                         @endforeach
                     @else
+                        <a href="{{ route('home') }}#upcoming-events"
+                            class="nav-link {{ $isActive('home') ? '!text-[#F2BE4A]' : '' }}">Beranda</a>
                         <a href="{{ route('konser.index') }}"
                             class="nav-link {{ $isActive('konser.*') ? '!text-[#F2BE4A]' : '' }}">Jelajahi</a>
-                        <a href="{{ route('home') }}#upcoming-events"
-                            class="nav-link {{ $isActive('home') ? '!text-[#F2BE4A]' : '' }}">Acara Mendatang</a>
                         <a href="{{ route('cart.index') }}"
                             class="nav-link {{ $isActive('cart.*|checkout.*') ? '!text-[#F2BE4A]' : '' }}">Keranjang
                             ({{ $cartCount }})</a>
@@ -221,15 +221,17 @@
     @if (session('status') ||
             session('error') ||
             ($errors->any() && !request()->routeIs('login', 'register', 'organizer.register', 'password.*')))
-        <div class="mx-auto mt-4 max-w-[1440px] space-y-2 px-4 sm:px-6 lg:px-8" role="status">
+        <div data-flash-container class="mx-auto mt-4 max-w-[1440px] space-y-2 px-4 sm:px-6 lg:px-8" role="status">
             @if (session('status'))
                 <div
-                    class="rounded-lg border border-[#F2BE4A]/40 bg-[#F2BE4A]/10 px-4 py-3 text-sm font-semibold text-[#F2BE4A]">
+                    data-auto-dismiss
+                    class="rounded-lg border border-[#F2BE4A]/40 bg-[#F2BE4A]/10 px-4 py-3 text-sm font-semibold text-[#F2BE4A] transition duration-300 ease-out">
                     {{ session('status') }}</div>
             @endif
             @if (session('error'))
                 <div
-                    class="rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-200">
+                    data-auto-dismiss
+                    class="rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-200 transition duration-300 ease-out">
                     {{ session('error') }}</div>
             @endif
             @if ($errors->any() && !request()->routeIs('login', 'register', 'organizer.register', 'password.*'))
@@ -252,6 +254,23 @@
 
     {{-- ===================== FOOTER ===================== --}}
     @include('partials.footer')
+
+    <script>
+        document.querySelectorAll('[data-auto-dismiss]').forEach(function (message) {
+            window.setTimeout(function () {
+                message.classList.add('pointer-events-none', 'opacity-0', '-translate-y-2');
+
+                window.setTimeout(function () {
+                    var container = message.closest('[data-flash-container]');
+                    message.remove();
+
+                    if (container && container.children.length === 0) {
+                        container.remove();
+                    }
+                }, 300);
+            }, 5000);
+        });
+    </script>
 
     {{-- Skrip drawer mobile (tanpa dependensi) --}}
     <script>

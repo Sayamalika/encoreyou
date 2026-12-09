@@ -42,25 +42,24 @@
 
 <section class="panel mt-8">
     <div class="flex items-center justify-between border-b border-[#383242] px-5 py-3.5">
-        <h2 class="text-sm font-extrabold text-white">Daftar Konser &amp; Status Sponsor</h2>
+        <h2 class="text-sm font-extrabold text-white">Daftar Konser</h2>
         <a href="{{ route('organizer.konser.index') }}" class="auth-link">Lihat semua &rarr;</a>
     </div>
     <div class="overflow-x-auto">
         <table class="tbl">
             <thead>
-                <tr><th>Nama Konser</th><th>Status</th><th>Nominal Sponsor</th><th>Jadwal</th><th></th></tr>
+                <tr><th>Nama Konser</th><th>Status</th><th>Jadwal</th><th></th></tr>
             </thead>
             <tbody>
                 @forelse ($konsers as $k)
                     <tr>
                         <td class="font-bold text-white">{{ $k->nama_konser }}</td>
                         <td>@include('partials.status-badge', ['status' => $k->status])</td>
-                        <td class="font-mono">Rp{{ number_format($k->nominal_sponsor, 0, ',', '.') }}</td>
                         <td>{{ $k->jadwalKonser->count() }} jadwal</td>
                         <td class="text-right"><a href="{{ route('organizer.konser.show', $k) }}" class="btn btn-outline btn-sm">Kelola</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="tbl-empty">Belum ada konser terdaftar.</td></tr>
+                    <tr><td colspan="4" class="tbl-empty">Belum ada konser terdaftar.</td></tr>
                 @endforelse
             </tbody>
         </table>

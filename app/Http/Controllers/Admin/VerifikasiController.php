@@ -44,13 +44,11 @@ class VerifikasiController extends Controller
     {
         $data = $request->validate([
             'status' => 'required|in:disetujui,ditolak',
-            'nominal_sponsor' => 'nullable|numeric|min:0',
             'catatan_verifikasi' => 'required_if:status,ditolak|nullable|string',
         ]);
 
         $konser->update([
             'status' => $data['status'],
-            'nominal_sponsor' => $data['nominal_sponsor'] ?? $konser->nominal_sponsor,
             'catatan_verifikasi' => $data['catatan_verifikasi'] ?? null,
             'id_admin_verifikator' => Auth::id(),
             'tgl_verifikasi' => now(),

@@ -63,7 +63,11 @@ class KonserExploreController extends Controller
                 });
             })
             ->when($genre !== '', fn ($query) => $query->where('genre', $genre))
-            ->orderByDesc('id_konser')
+            ->withMin([
+                'jadwalKonser as tanggal_terdekat' => $upcomingSchedule,
+            ], 'tanggal')
+            ->orderBy('tanggal_terdekat')
+            ->orderBy('nama_konser')
             ->get();
 
         $daftarKota = JadwalKonser::query()

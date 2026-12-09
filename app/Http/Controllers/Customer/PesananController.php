@@ -7,6 +7,7 @@ use App\Models\Pembayaran;
 use App\Models\Pesanan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PesananController extends Controller
@@ -37,44 +38,46 @@ class PesananController extends Controller
 
         return view('customer.pesanan.show', [
             'pesanan' => $pesanan,
-            'isExpired' => $pesanan->status === Pesanan::STATUS_MENUNGGU_BAYAR
-                && $pesanan->batas_pembayaran->isPast(),
+            'isExpired' => false,
         ]);
     }
+
     public function konfirmasiBayar(Request $request, Pesanan $pesanan): RedirectResponse
-{
-    $pesanan = $request->user()
-        ->pesanan()
-        ->with('pembayaran')
-        ->findOrFail($pesanan->id_pesanan);
+    {
+        $userId = $request->user()->id_user;
 
-    if ($pesanan->status !== Pesanan::STATUS_MENUNGGU_BAYAR) {
-        return back()->with('error', 'Pesanan ini tidak sedang menunggu pembayaran.');
+        DB::transaction(function () use ($pesanan, $userId): void {
+            $lockedPesanan = Pesanan::query()
+                ->whereKey($pesanan->id_pesanan)
+                ->where('id_user', $userId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedPesanan->status !== Pesanan::STATUS_MENUNGGU_BAYAR) {
+                return;
+            }
+
+            $pembayaran = $lockedPesanan->pembayaran()
+                ->where('status', Pembayaran::STATUS_PENDING)
+                ->lockForUpdate()
+                ->first();
+
+            if ($pembayaran) {
+                $pembayaran->update([
+                    'status' => Pembayaran::STATUS_BERHASIL,
+                    'waktu_bayar' => now(),
+                ]);
+            }
+
+            $lockedPesanan->update([
+                'status' => Pesanan::STATUS_LUNAS,
+            ]);
+
+            $lockedPesanan->issueTickets();
+        }, attempts: 3);
+
+        return redirect()
+            ->route('customer.pesanan.show', $pesanan)
+            ->with('status', 'Pembayaran selesai! E-Ticket Anda sudah aktif dan siap digunakan.');
     }
-
-    if ($pesanan->batas_pembayaran->isPast()) {
-        return back()->with('error', 'Batas waktu pembayaran sudah kedaluwarsa.');
-    }
-
-    $pembayaran = $pesanan->pembayaran
-        ->where('status', Pembayaran::STATUS_PENDING)
-        ->first();
-
-    if (! $pembayaran) {
-        return back()->with('error', 'Data pembayaran pending tidak ditemukan.');
-    }
-
-    $validated = $request->validate([
-        'nomor_referensi' => ['required', 'string', 'max:100'],
-    ], [
-        'nomor_referensi.required' => 'Nomor referensi / bukti transfer wajib diisi.',
-    ]);
-
-    $pembayaran->update([
-        'nomor_referensi' => trim($validated['nomor_referensi']),
-        'waktu_bayar' => now(),
-    ]);
-
-    return back()->with('status', 'Konfirmasi pembayaran terkirim. Menunggu verifikasi admin.');
-}
 }

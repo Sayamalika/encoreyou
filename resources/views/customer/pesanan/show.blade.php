@@ -10,11 +10,7 @@
         <h1 class="page-title">Pesanan #{{ $pesanan->id_pesanan }}</h1>
         <p class="page-sub">Dibuat {{ $pesanan->tgl_pesanan?->format('d/m/Y H:i') }}</p>
     </div>
-    @if ($isExpired)
-        <span class="badge badge-bad">Kedaluwarsa</span>
-    @else
-        @include('partials.status-badge', ['status' => $pesanan->status])
-    @endif
+    @include('partials.status-badge', ['status' => $pesanan->status])
 </div>
 
 @if ($pesanan->status === \App\Models\Pesanan::STATUS_MENUNGGU_BAYAR)
@@ -28,77 +24,32 @@
         };
     @endphp
 
-    <div class="mb-6 rounded-xl border border-amber-400/40 bg-amber-500/10 p-5 text-sm text-amber-100">
-        @if ($isExpired)
-            <p class="font-bold text-red-300">Batas pembayaran telah lewat.</p>
-            <p class="mt-1">Kuota sudah tidak ditahan dan admin tidak dapat mengonfirmasi pesanan ini.</p>
-        @else
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <p class="font-bold text-white">Instruksi Pembayaran ({{ $pembayaranPending?->metodePembayaran?->nama_metode ?? 'Transfer' }})</p>
-                    <p class="mt-1">Tujuan Pembayaran: <strong class="font-mono text-[#F2BE4A]">{{ $tujuanBayar }}</strong></p>
-                    <p class="mt-1">Total Tagihan: <strong class="font-mono text-[#F2BE4A]">Rp{{ number_format((float) $pesanan->total_bayar, 0, ',', '.') }}</strong></p>
-                </div>
-                <div class="rounded-lg border border-amber-400/40 bg-[#16151A] px-4 py-2 text-right">
-                    <span class="block text-xs text-[#A7A2AE]">Sisa Waktu Bayar</span>
-                    <span id="countdown-bayar" data-deadline="{{ $pesanan->batas_pembayaran->toIso8601String() }}" class="font-mono text-lg font-extrabold text-[#F2BE4A]">--:--</span>
-                </div>
+    <div class="mb-6 rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-5 text-sm text-emerald-100">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+                <p class="font-bold text-white">Instruksi Pembayaran ({{ $pembayaranPending?->metodePembayaran?->nama_metode ?? 'Transfer' }})</p>
+                <p class="mt-1">Tujuan Pembayaran: <strong class="font-mono text-[#F2BE4A]">{{ $tujuanBayar }}</strong></p>
+                <p class="mt-1">Total Tagihan: <strong class="font-mono text-[#F2BE4A]">Rp{{ number_format((float) $pesanan->total_bayar, 0, ',', '.') }}</strong></p>
             </div>
 
-            @if ($pembayaranPending)
-                <form method="POST" action="{{ route('customer.pesanan.pembayaran.store', $pesanan) }}" class="mt-4 border-t border-amber-400/20 pt-4">
-                    @csrf
-                    <label for="nomor_referensi" class="block text-xs font-semibold uppercase tracking-wide text-amber-200">
-                        Nomor Referensi / ID Transaksi Transfer
-                    </label>
-                    <div class="mt-2 flex flex-col gap-2 sm:flex-row">
-                        <input
-                            type="text"
-                            id="nomor_referensi"
-                            name="nomor_referensi"
-                            value="{{ old('nomor_referensi', $pembayaranPending->nomor_referensi) }}"
-                            placeholder="Contoh: TRF-20261204-99182"
-                            required
-                            class="w-full rounded-lg border border-[#383242] bg-[#16151A] px-3 py-2 font-mono text-sm text-white focus:border-[#F2BE4A] focus:outline-none"
-                        >
-                        <button type="submit" class="whitespace-nowrap rounded-lg bg-[#F2BE4A] px-4 py-2 font-bold text-[#16151A] hover:opacity-90">
-                            Saya Sudah Membayar
-                        </button>
-                    </div>
-                    @error('nomor_referensi')
-                        <p class="mt-1 text-xs text-red-400">{{ $message }}</p>
-                    @enderror
-                    @if ($pembayaranPending->nomor_referensi)
-                        <p class="mt-2 text-xs text-emerald-300">
-                            Referensi terakhir dikirim: <span class="font-mono">{{ $pembayaranPending->nomor_referensi }}</span> (menunggu verifikasi admin).
-                        </p>
-                    @endif
-                </form>
-            @endif
-        @endif
+            <form method="POST" action="{{ route('customer.pesanan.pembayaran.store', $pesanan) }}">
+                @csrf
+                <button type="submit" class="cursor-pointer whitespace-nowrap rounded-lg bg-emerald-500 px-5 py-2.5 font-extrabold text-[#16151A] shadow-sm transition hover:bg-emerald-400">
+                    Pembayaran Selesai
+                </button>
+            </form>
+        </div>
     </div>
-
-    @if (! $isExpired)
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                const el = document.getElementById('countdown-bayar');
-                if (!el) return;
-                const deadline = new Date(el.dataset.deadline).getTime();
-
-                const timer = setInterval(function () {
-                    const diff = deadline - Date.now();
-                    if (diff <= 0) {
-                        clearInterval(timer);
-                        el.textContent = '00:00 (Kedaluwarsa)';
-                        return;
-                    }
-                    const mins = String(Math.floor(diff / 60000)).padStart(2, '0');
-                    const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-                    el.textContent = mins + ':' + secs;
-                }, 1000);
-            });
-        </script>
-    @endif
+@elseif ($pesanan->status === \App\Models\Pesanan::STATUS_LUNAS)
+    <div class="mb-6 flex flex-col justify-between gap-3 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-5 py-4 sm:flex-row sm:items-center">
+        <div class="flex items-center gap-2.5">
+            <span class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+            <span class="text-sm font-extrabold text-emerald-300">Pembayaran Lunas &mdash; E-Ticket Anda Sudah Aktif</span>
+        </div>
+        <a href="{{ route('customer.tiket.index') }}" class="inline-flex h-9 items-center justify-center rounded-lg bg-[#F2BE4A] px-4 text-xs font-extrabold text-[#16151A] hover:opacity-90">
+            Lihat E-Ticket &amp; QR Code
+        </a>
+    </div>
 @endif
 
 <div class="grid gap-6 lg:grid-cols-2">
@@ -146,6 +97,9 @@
                 <div>
                     <p class="font-bold text-white">{{ $pembayaran->metodePembayaran?->nama_metode ?? 'Metode pembayaran' }}</p>
                     <p class="mt-1 text-sm text-[#A7A2AE]">Rp{{ number_format((float) $pembayaran->jumlah, 0, ',', '.') }}</p>
+                    @if ($pembayaran->waktu_bayar)
+                        <p class="mt-0.5 text-xs text-[#A7A2AE]">Dibayar: {{ \Illuminate\Support\Carbon::parse($pembayaran->waktu_bayar)->format('d/m/Y H:i') }}</p>
+                    @endif
                 </div>
                 @include('partials.status-badge', ['status' => $pembayaran->status])
             </div>
@@ -162,10 +116,10 @@
                     <p class="mt-3 break-all font-mono text-sm text-[#F2BE4A]">{{ $tiket->kode_qr }}</p>
                 </div>
             @empty
-                <p class="text-sm text-[#A7A2AE]">Tiket belum tersedia. Hubungi admin jika pembayaran telah dikonfirmasi.</p>
+                <p class="text-sm text-[#A7A2AE]">Tiket belum tersedia.</p>
             @endforelse
         @else
-            <p class="text-sm text-[#A7A2AE]">Tiket akan diterbitkan setelah pembayaran dikonfirmasi admin.</p>
+            <p class="text-sm text-[#A7A2AE]">Klik tombol <strong>Pembayaran Selesai</strong> di atas untuk menerbitkan e-ticket Anda.</p>
         @endif
     </section>
 </div>

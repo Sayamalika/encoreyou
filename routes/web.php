@@ -53,7 +53,6 @@ Route::get('/daftar-penyelenggara', [RegisterController::class, 'showOrganizerRe
     ->middleware('guest')
     ->name('organizer.register');
 
-//cust
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
@@ -80,8 +79,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('/verifikasi/konser/{konser}', [Admin\VerifikasiController::class, 'verifikasiKonser'])->name('verifikasi.konser');
 
         Route::get('/transaksi', [Admin\TransaksiController::class, 'index'])->name('transaksi.index');
-        Route::patch('/transaksi/pesanan/{pesanan}/konfirmasi', [Admin\TransaksiController::class, 'konfirmasiPembayaran'])->name('transaksi.konfirmasi');
-        Route::patch('/transaksi/pesanan/{pesanan}/tolak', [Admin\TransaksiController::class, 'tolakPesanan'])->name('transaksi.tolak');
+        Route::get('/transaksi/pesanan/{pesanan}', [Admin\TransaksiController::class, 'show'])->name('transaksi.show');
         Route::patch('/transaksi/refund/{refund}', [Admin\TransaksiController::class, 'prosesRefund'])->name('transaksi.refund');
 
         Route::patch('/pengguna/{pengguna}/toggle', [Admin\PenggunaController::class, 'toggleStatus'])->name('pengguna.toggle');

@@ -6,7 +6,7 @@
 <div class="page-head">
     <div>
         <h1 class="page-title">Transaksi &amp; Refund</h1>
-        <p class="page-sub">Pantau pesanan, pembayaran, dan proses pengajuan refund.</p>
+        <p class="page-sub">Pantau detail pesanan, pembayaran, dan proses pengajuan refund.</p>
     </div>
 </div>
 
@@ -50,31 +50,10 @@
                             @endforelse
                         </td>
                         <td>
-                            @if ($p->status === \App\Models\Pesanan::STATUS_MENUNGGU_BAYAR && $p->batas_pembayaran->isPast())
-                                <span class="badge badge-bad">kedaluwarsa</span>
-                            @else
-                                @include('partials.status-badge', ['status' => $p->status])
-                            @endif
+                            @include('partials.status-badge', ['status' => $p->status])
                         </td>
                         <td>
-                            @if ($p->status === \App\Models\Pesanan::STATUS_MENUNGGU_BAYAR)
-                                <div class="flex flex-wrap gap-2">
-                                    @if ($p->batas_pembayaran->isFuture())
-                                        <form method="POST" action="{{ route('admin.transaksi.konfirmasi', $p) }}">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit" class="btn btn-success btn-sm">Konfirmasi</button>
-                                        </form>
-                                    @endif
-                                    <form method="POST" action="{{ route('admin.transaksi.tolak', $p) }}" onsubmit="return confirm('Tolak pesanan ini? Pesanan akan dibatalkan dan kuota tiket dilepas.')">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="btn btn-danger btn-sm">Tolak</button>
-                                    </form>
-                                </div>
-                            @else
-                                <span class="muted">—</span>
-                            @endif
+                            <a href="{{ route('admin.transaksi.show', $p) }}" class="btn btn-outline btn-sm">Detail</a>
                         </td>
                     </tr>
                 @empty

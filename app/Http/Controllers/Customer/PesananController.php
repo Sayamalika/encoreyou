@@ -60,14 +60,12 @@ class PesananController extends Controller
             $pembayaran = $lockedPesanan->pembayaran()
                 ->where('status', Pembayaran::STATUS_PENDING)
                 ->lockForUpdate()
-                ->first();
+                ->firstOrFail();
 
-            if ($pembayaran) {
-                $pembayaran->update([
-                    'status' => Pembayaran::STATUS_BERHASIL,
-                    'waktu_bayar' => now(),
-                ]);
-            }
+            $pembayaran->update([
+                'status' => Pembayaran::STATUS_BERHASIL,
+                'waktu_bayar' => now(),
+            ]);
 
             $lockedPesanan->update([
                 'status' => Pesanan::STATUS_LUNAS,

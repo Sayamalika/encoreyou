@@ -7,6 +7,8 @@ use App\Models\JadwalKonser;
 use App\Models\Konser;
 use App\Models\Pesanan;
 use App\Models\Tiket;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -17,35 +19,65 @@ class KonserExploreController extends Controller
         $q = trim((string) $request->query('q', ''));
         $kota = trim((string) $request->query('kota', ''));
         $genre = trim((string) $request->query('genre', ''));
+        $nowJakarta = now('Asia/Jakarta');
+        $today = $nowJakarta->toDateString();
+        $currentTime = $nowJakarta->format('H:i:s');
+
+        $upcomingSchedule = static function (Builder|Relation $query) use ($today, $currentTime): void {
+            $query->where(function (Builder $dateQuery) use ($today, $currentTime) {
+                $dateQuery->whereDate('tanggal', '>', $today)
+                    ->orWhere(function (Builder $sameDateQuery) use ($today, $currentTime) {
+                        $sameDateQuery->whereDate('tanggal', '=', $today)
+                            ->whereTime('jam_mulai', '>=', $currentTime);
+                    });
+            });
+        };
 
         $konsers = Konser::query()
             ->where('status', Konser::STATUS_DISETUJUI)
+            ->whereHas('jadwalKonser', $upcomingSchedule)
             ->with([
                 'organizer',
-                'jadwalKonser' => fn ($query) => $query
-                    ->with('kategoriTiket')
-                    ->orderBy('tanggal')
-                    ->orderBy('jam_mulai'),
+                'jadwalKonser' => function ($query) use ($upcomingSchedule) {
+                    $upcomingSchedule($query);
+
+                    $query->with('kategoriTiket')
+                        ->orderBy('tanggal')
+                        ->orderBy('jam_mulai');
+                },
             ])
-            ->when($q !== '', function ($query) use ($q) {
-                $query->where(function ($sub) use ($q) {
+            ->when($q !== '', function (Builder $query) use ($q, $upcomingSchedule) {
+                $query->where(function (Builder $sub) use ($q, $upcomingSchedule) {
                     $sub->where('nama_konser', 'ilike', "%{$q}%")
                         ->orWhere('lineup', 'ilike', "%{$q}%")
-                        ->orWhereHas('jadwalKonser', fn ($jq) => $jq->where('lokasi', 'ilike', "%{$q}%"));
+                        ->orWhereHas('jadwalKonser', function (Builder $scheduleQuery) use ($q, $upcomingSchedule) {
+                            $upcomingSchedule($scheduleQuery);
+                            $scheduleQuery->where('lokasi', 'ilike', "%{$q}%");
+                        });
                 });
             })
-            ->when($kota !== '', fn ($query) => $query->whereHas('jadwalKonser', fn ($jq) => $jq->where('kota', $kota)))
+            ->when($kota !== '', function (Builder $query) use ($kota, $upcomingSchedule) {
+                $query->whereHas('jadwalKonser', function (Builder $scheduleQuery) use ($kota, $upcomingSchedule) {
+                    $upcomingSchedule($scheduleQuery);
+                    $scheduleQuery->where('kota', $kota);
+                });
+            })
             ->when($genre !== '', fn ($query) => $query->where('genre', $genre))
             ->orderByDesc('id_konser')
             ->get();
 
-        $daftarKota = JadwalKonser::whereHas('konser', fn ($kq) => $kq->where('status', Konser::STATUS_DISETUJUI))
+        $daftarKota = JadwalKonser::query()
+            ->where(function (Builder $query) use ($upcomingSchedule) {
+                $upcomingSchedule($query);
+            })
+            ->whereHas('konser', fn ($query) => $query->where('status', Konser::STATUS_DISETUJUI))
             ->where('kota', '!=', '')
             ->distinct()
             ->orderBy('kota')
             ->pluck('kota');
 
         $daftarGenre = Konser::where('status', Konser::STATUS_DISETUJUI)
+            ->whereHas('jadwalKonser', $upcomingSchedule)
             ->whereNotNull('genre')
             ->where('genre', '!=', '')
             ->distinct()

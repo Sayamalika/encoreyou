@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Checkin;
 use App\Models\PenugasanGate;
 use App\Models\Tiket;
-use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,21 +16,9 @@ class CheckinController extends Controller
     public function index(Request $request): View
     {
         $petugasId = $request->user()->id_user;
-        $nowJakarta = now('Asia/Jakarta');
-        $today = $nowJakarta->toDateString();
-        $currentTime = $nowJakarta->format('H:i:s');
 
         $penugasans = PenugasanGate::query()
             ->where('id_petugas', $petugasId)
-            ->whereHas('jadwalKonser', function ($query) use ($today, $currentTime): void {
-                $query->where(function ($dateQuery) use ($today, $currentTime): void {
-                    $dateQuery->whereDate('tanggal', '>', $today)
-                        ->orWhere(function ($sameDateQuery) use ($today, $currentTime): void {
-                            $sameDateQuery->whereDate('tanggal', '=', $today)
-                                ->whereTime('jam_mulai', '>=', $currentTime);
-                        });
-                });
-            })
             ->with('jadwalKonser.konser')
             ->orderByDesc('id_penugasan')
             ->get();
@@ -99,7 +86,7 @@ class CheckinController extends Controller
                 ->withInput()
                 ->with('scan_result', [
                     'valid' => false,
-                    'title' => 'Tiket Tidak Valid ('.strtoupper($tiket->status).')',
+                    'title' => 'Tiket Tidak Valid (' . strtoupper($tiket->status) . ')',
                     'message' => "Tiket ini berstatus \"{$tiket->status}\" dan tidak dapat digunakan untuk masuk.",
                     'tiket' => $this->formatTiketInfo($tiket),
                 ]);
@@ -116,6 +103,7 @@ class CheckinController extends Controller
                     'tiket' => $this->formatTiketInfo($tiket),
                 ]);
         }
+
 
         $idJadwal = $tiket->kategoriTiket?->id_jadwal;
 
@@ -167,7 +155,7 @@ class CheckinController extends Controller
             'email' => $tiket->pemilik?->email ?? '-',
             'konser' => $jadwal?->konser?->nama_konser ?? '-',
             'kategori' => $tiket->kategoriTiket?->nama_kategori ?? '-',
-            'tanggal' => $jadwal?->tanggal ? Carbon::parse($jadwal->tanggal)->translatedFormat('d M Y') : '-',
+            'tanggal' => $jadwal?->tanggal ? \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('d M Y') : '-',
         ];
     }
 }

@@ -102,7 +102,7 @@ Keterangan: `C` = Create, `R` = Read, `U` = Update, `D` = Delete, `-` = tidak me
 
 ERD menggambarkan hubungan antarentitas dalam basis data EncoreYou, termasuk pengguna, organizer, konser, jadwal, kategori tiket, paket, pesanan, pembayaran, tiket, check-in, transfer tiket, dan refund.
 
-[ERD](docs/erd.mmd)
+[ERD](docs/encoreyou_erd.mmd)
 
 ## Cara Instalasi dan Menjalankan
 

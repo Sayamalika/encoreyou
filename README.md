@@ -32,9 +32,9 @@ Project UAS mata kuliah Pengembangan Perangkat Lunak Web (Framework).
 ## Anggota Kelompok
 
 | **No.** | **Nama Lengkap** | **NIM** | **Jobdesk** | **Master** | **Transaksi** | **Tanggung Jawab** |
-|---|---|---|---|---|---|
-| 1 | Fitra Ramadhan Rachmansyah | 434251059 | Berfokus pada tab admin dan tab event organizer | M1 (konser), M2 (tiket), M4 (user) | T1 (pengajuan event), T2 (penyetujuan event) | Membuat layout aplikasi, alur pembayaran, inisiasi proyek, dan alur untuk pengguna guest |
-| 2 | Aurel Sasono Jati | 434251053 | Perancangan desain serta fokus pada role guest | M2 (tiket_tier), M4 (user) | T3 (membuat pesanan), T4 (pembatalan pesanan) |  Membuat alur untuk pengguna admin dan organizer |
+|---|---|---|---|---|---|---|
+| 1 | Fitra Ramadhan Rachmansyah | 434251059 | Berfokus pada tab admin dan tab event organizer | M1 (konser), M2 (tiket), M4 (user) | T1 (pengajuan event), T2 (penyetujuan event) | Membuat alur untuk pengguna admin dan organizer |
+| 2 | Aurel Sasono Jati | 434251053 | Perancangan desain serta fokus pada role guest | M2 (tiket_tier), M4 (user) | T3 (membuat pesanan), T4 (pembatalan pesanan) | Membuat layout aplikasi, alur pembayaran, inisiasi proyek, dan alur untuk pengguna guest |
 | 3 | Christiano Thedo Gwantoro | 434251038 | Berfokus pada tab user dan staff gate | M2 (tiket_tier), M3 (issued_ticket) | T5 (pembayaran), T6 (check tiket) | Membuat alur untuk pengguna staff gate |
 
 ## Hak Akses (RBAC)

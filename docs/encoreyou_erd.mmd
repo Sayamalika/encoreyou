@@ -1,7 +1,9 @@
 erDiagram
-    %% ERD EncoreYou berdasarkan dump PostgreSQL
+    %% ERD EncoreYou - tabel aplikasi yang memiliki relasi
     %% PK = Primary Key, FK = Foreign Key, UK = Unique Key
-    %% Tabel Laravel/framework yang tidak memiliki relasi FK tetap ditampilkan.
+    %% Relasi GENRE dan KOTA ke KONSER mengikuti rancangan yang diinginkan:
+    %% konser.id_genre -> genre.id_genre
+    %% konser.id_kota  -> kota.id_kota
 
     ROLE {
         int id_role PK
@@ -30,19 +32,33 @@ erDiagram
         varchar_20 status_verifikasi
     }
 
+    GENRE {
+        int id_genre PK
+        varchar_60 nama_genre UK
+        varchar_10 status
+    }
+
+    KOTA {
+        int id_kota PK
+        varchar_60 nama_kota UK
+        varchar_60 provinsi
+        varchar_10 status
+    }
+
     KONSER {
         int id_konser PK
         int id_organizer FK
+        int id_admin_verifikator FK
+        int id_genre FK
+        int id_kota FK
         varchar_150 nama_konser
         text deskripsi
         varchar_255 poster
         varchar_20 status
-        int id_admin_verifikator FK
         timestamp tgl_pengajuan
         timestamp tgl_verifikasi
         text catatan_verifikasi
         numeric_12_2 nominal_sponsor
-        varchar_60 genre
         text lineup
         varchar_30 batas_usia
         text syarat_ketentuan
@@ -122,6 +138,13 @@ erDiagram
         varchar_10 status
     }
 
+    METODE_PEMBAYARAN {
+        int id_metode PK
+        varchar_50 nama_metode
+        varchar_20 jenis
+        varchar_10 status
+    }
+
     PEMBAYARAN {
         int id_pembayaran PK
         int id_pesanan FK
@@ -132,19 +155,12 @@ erDiagram
         varchar_100 nomor_referensi
     }
 
-    METODE_PEMBAYARAN {
-        int id_metode PK
-        varchar_50 nama_metode
-        varchar_20 jenis
-        varchar_10 status
-    }
-
     REFUND {
         int id_refund PK
         int id_pesanan FK
+        int id_admin FK
         text alasan
         varchar_20 status
-        int id_admin FK
         timestamp tgl_pengajuan
         timestamp tgl_diproses
         numeric_12_2 nominal
@@ -180,89 +196,12 @@ erDiagram
         timestamp waktu_transfer
     }
 
-    GENRE {
-        int id_genre PK
-        varchar_60 nama_genre UK
-        varchar_10 status
-    }
-
-    KOTA {
-        int id_kota PK
-        varchar_60 nama_kota UK
-        varchar_60 provinsi
-        varchar_10 status
-    }
-
-    CACHE {
-        varchar_255 key PK
-        text value
-        bigint expiration
-    }
-
-    CACHE_LOCKS {
-        varchar_255 key PK
-        varchar_255 owner
-        bigint expiration
-    }
-
-    JOBS {
-        bigint id PK
-        varchar_255 queue
-        text payload
-        smallint attempts
-        int reserved_at
-        int available_at
-        int created_at
-    }
-
-    JOB_BATCHES {
-        varchar_255 id PK
-        varchar_255 name
-        int total_jobs
-        int pending_jobs
-        int failed_jobs
-        text failed_job_ids
-        text options
-        int cancelled_at
-        int created_at
-        int finished_at
-    }
-
-    FAILED_JOBS {
-        bigint id PK
-        varchar_255 uuid UK
-        varchar_255 connection
-        varchar_255 queue
-        text payload
-        text exception
-        timestamp failed_at
-    }
-
-    MIGRATIONS {
-        int id PK
-        varchar_255 migration
-        int batch
-    }
-
-    PASSWORD_RESET_TOKENS {
-        varchar_255 email PK
-        varchar_255 token
-        timestamp created_at
-    }
-
-    SESSIONS {
-        varchar_255 id PK
-        bigint user_id
-        varchar_45 ip_address
-        text user_agent
-        text payload
-        int last_activity
-    }
-
     ROLE ||--o{ USERS : memiliki
     USERS ||--o| ORGANIZER : profil_organizer
     ORGANIZER ||--o{ KONSER : menyelenggarakan
     USERS o|--o{ KONSER : memverifikasi
+    GENRE ||--o{ KONSER : mengelompokkan
+    KOTA ||--o{ KONSER : lokasi_konser
     KONSER ||--o{ JADWAL_KONSER : memiliki_jadwal
     JADWAL_KONSER ||--o{ KATEGORI_TIKET : menyediakan
     KONSER ||--o{ PAKET : menawarkan

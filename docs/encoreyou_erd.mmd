@@ -1,0 +1,292 @@
+erDiagram
+    %% ERD EncoreYou berdasarkan dump PostgreSQL
+    %% PK = Primary Key, FK = Foreign Key, UK = Unique Key
+    %% Tabel Laravel/framework yang tidak memiliki relasi FK tetap ditampilkan.
+
+    ROLE {
+        int id_role PK
+        varchar_30 nama_role UK
+        varchar_150 deskripsi
+    }
+
+    USERS {
+        int id_user PK
+        int id_role FK
+        varchar_100 nama
+        varchar_100 email UK
+        varchar_255 password_hash
+        varchar_20 no_hp
+        varchar_10 status
+        timestamp created_at
+        varchar_100 remember_token
+    }
+
+    ORGANIZER {
+        int id_organizer PK
+        int id_user FK,UK
+        varchar_100 nama_organizer
+        text deskripsi
+        varchar_100 kontak
+        varchar_20 status_verifikasi
+    }
+
+    KONSER {
+        int id_konser PK
+        int id_organizer FK
+        varchar_150 nama_konser
+        text deskripsi
+        varchar_255 poster
+        varchar_20 status
+        int id_admin_verifikator FK
+        timestamp tgl_pengajuan
+        timestamp tgl_verifikasi
+        text catatan_verifikasi
+        numeric_12_2 nominal_sponsor
+        varchar_60 genre
+        text lineup
+        varchar_30 batas_usia
+        text syarat_ketentuan
+    }
+
+    JADWAL_KONSER {
+        int id_jadwal PK
+        int id_konser FK
+        date tanggal
+        time jam_buka
+        time jam_mulai
+        varchar_50 sesi
+        varchar_150 lokasi
+        varchar_60 kota
+        text alamat
+    }
+
+    KATEGORI_TIKET {
+        int id_kategori PK
+        int id_jadwal FK
+        varchar_50 nama_kategori
+        numeric_12_2 harga
+        int kuota
+        text deskripsi
+    }
+
+    PAKET {
+        int id_paket PK
+        int id_konser FK
+        varchar_100 nama_paket
+        varchar_20 jenis
+        numeric_12_2 harga_paket
+        varchar_10 status
+        text deskripsi
+    }
+
+    DETAIL_PAKET {
+        int id_detail_paket PK
+        int id_paket FK
+        int id_kategori FK
+        int qty
+    }
+
+    PESANAN {
+        int id_pesanan PK
+        int id_user FK
+        timestamp tgl_pesanan
+        numeric_12_2 total_bayar
+        varchar_20 status
+        timestamp batas_pembayaran
+    }
+
+    PESANAN_KATEGORI {
+        int id_pesanan_kategori PK
+        int id_pesanan FK
+        int id_kategori FK
+        int qty
+        numeric_12_2 harga_satuan
+    }
+
+    PESANAN_PAKET {
+        int id_pesanan_paket PK
+        int id_pesanan FK
+        int id_paket FK
+        int qty
+        numeric_12_2 harga_satuan
+    }
+
+    TIKET {
+        int id_tiket PK
+        int id_pesanan FK
+        int id_pesanan_paket FK
+        int id_kategori FK
+        int id_pemilik FK
+        varchar_64 kode_qr UK
+        numeric_12_2 harga
+        varchar_10 status
+    }
+
+    PEMBAYARAN {
+        int id_pembayaran PK
+        int id_pesanan FK
+        int id_metode FK
+        numeric_12_2 jumlah
+        varchar_10 status
+        timestamp waktu_bayar
+        varchar_100 nomor_referensi
+    }
+
+    METODE_PEMBAYARAN {
+        int id_metode PK
+        varchar_50 nama_metode
+        varchar_20 jenis
+        varchar_10 status
+    }
+
+    REFUND {
+        int id_refund PK
+        int id_pesanan FK
+        text alasan
+        varchar_20 status
+        int id_admin FK
+        timestamp tgl_pengajuan
+        timestamp tgl_diproses
+        numeric_12_2 nominal
+    }
+
+    DETAIL_REFUND {
+        int id_detail_refund PK
+        int id_refund FK
+        int id_tiket FK
+        numeric_12_2 nominal_item
+    }
+
+    CHECKIN {
+        int id_checkin PK
+        int id_tiket FK,UK
+        int id_petugas FK
+        varchar_50 nama_gate
+        timestamp waktu_checkin
+    }
+
+    PENUGASAN_GATE {
+        int id_penugasan PK
+        int id_petugas FK
+        int id_jadwal FK
+        varchar_50 nama_gate
+    }
+
+    TRANSFER_TIKET {
+        int id_transfer PK
+        int id_tiket FK
+        int id_user_asal FK
+        int id_user_tujuan FK
+        timestamp waktu_transfer
+    }
+
+    GENRE {
+        int id_genre PK
+        varchar_60 nama_genre UK
+        varchar_10 status
+    }
+
+    KOTA {
+        int id_kota PK
+        varchar_60 nama_kota UK
+        varchar_60 provinsi
+        varchar_10 status
+    }
+
+    CACHE {
+        varchar_255 key PK
+        text value
+        bigint expiration
+    }
+
+    CACHE_LOCKS {
+        varchar_255 key PK
+        varchar_255 owner
+        bigint expiration
+    }
+
+    JOBS {
+        bigint id PK
+        varchar_255 queue
+        text payload
+        smallint attempts
+        int reserved_at
+        int available_at
+        int created_at
+    }
+
+    JOB_BATCHES {
+        varchar_255 id PK
+        varchar_255 name
+        int total_jobs
+        int pending_jobs
+        int failed_jobs
+        text failed_job_ids
+        text options
+        int cancelled_at
+        int created_at
+        int finished_at
+    }
+
+    FAILED_JOBS {
+        bigint id PK
+        varchar_255 uuid UK
+        varchar_255 connection
+        varchar_255 queue
+        text payload
+        text exception
+        timestamp failed_at
+    }
+
+    MIGRATIONS {
+        int id PK
+        varchar_255 migration
+        int batch
+    }
+
+    PASSWORD_RESET_TOKENS {
+        varchar_255 email PK
+        varchar_255 token
+        timestamp created_at
+    }
+
+    SESSIONS {
+        varchar_255 id PK
+        bigint user_id
+        varchar_45 ip_address
+        text user_agent
+        text payload
+        int last_activity
+    }
+
+    ROLE ||--o{ USERS : memiliki
+    USERS ||--o| ORGANIZER : profil_organizer
+    ORGANIZER ||--o{ KONSER : menyelenggarakan
+    USERS o|--o{ KONSER : memverifikasi
+    KONSER ||--o{ JADWAL_KONSER : memiliki_jadwal
+    JADWAL_KONSER ||--o{ KATEGORI_TIKET : menyediakan
+    KONSER ||--o{ PAKET : menawarkan
+    PAKET ||--o{ DETAIL_PAKET : terdiri_dari
+    KATEGORI_TIKET ||--o{ DETAIL_PAKET : dimasukkan_ke_paket
+    USERS ||--o{ PESANAN : membuat
+    PESANAN ||--o{ PESANAN_KATEGORI : memiliki_item_kategori
+    KATEGORI_TIKET ||--o{ PESANAN_KATEGORI : dipesan
+    PESANAN ||--o{ PESANAN_PAKET : memiliki_item_paket
+    PAKET ||--o{ PESANAN_PAKET : dipesan
+    PESANAN ||--o{ TIKET : menghasilkan
+    PESANAN_PAKET o|--o{ TIKET : sumber_paket
+    KATEGORI_TIKET ||--o{ TIKET : kategori_tiket
+    USERS ||--o{ TIKET : pemilik
+    PESANAN ||--o{ PEMBAYARAN : dibayar_melalui
+    METODE_PEMBAYARAN ||--o{ PEMBAYARAN : digunakan
+    PESANAN ||--o{ REFUND : diajukan_refund
+    USERS o|--o{ REFUND : admin_memproses
+    REFUND ||--o{ DETAIL_REFUND : memiliki_rincian
+    TIKET ||--o{ DETAIL_REFUND : direfund
+    TIKET ||--o| CHECKIN : memiliki_checkin
+    USERS ||--o{ CHECKIN : petugas_mencatat
+    USERS ||--o{ PENUGASAN_GATE : ditugaskan
+    JADWAL_KONSER ||--o{ PENUGASAN_GATE : memiliki_penugasan
+    TIKET ||--o{ TRANSFER_TIKET : ditransfer
+    USERS ||--o{ TRANSFER_TIKET : pengirim
+    USERS ||--o{ TRANSFER_TIKET : penerima

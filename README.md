@@ -1,142 +1,226 @@
-<div align="center">
+# EncoreYou
 
-EncoreYou
+EncoreYou adalah aplikasi web marketplace pemesanan tiket konser di Indonesia berbasis Laravel dan PostgreSQL. Pengguna dapat menjelajahi konser, memilih kategori tiket atau paket, melakukan pemesanan, serta mengakses e-tiket untuk digunakan saat memasuki lokasi konser.
 
-Temukan konser. Ciptakan cerita.
+Platform ini mendukung banyak organizer. Organizer dapat mengajukan dan mengelola konser, jadwal, kategori tiket, serta paket tiket. Admin bertugas memverifikasi organizer dan konser serta mengelola transaksi, sedangkan petugas gate melakukan pemindaian QR Code untuk proses check-in pengunjung.
 
-Platform pemesanan tiket konser dan pertunjukan langsung di Indonesia.
+Project UAS mata kuliah Pengembangan Perangkat Lunak Web (Framework).
 
+## Daftar Isi
 
+1. [Teknologi](#teknologi)
+2. [Anggota Kelompok](#anggota-kelompok)
+3. [Hak Akses (RBAC)](#hak-akses-rbac)
+4. [Data Master, Transaksi, dan Laporan](#data-master-transaksi-dan-laporan)
+5. [Alur Singkat dan Aturan Bisnis](#alur-singkat-dan-aturan-bisnis)
+6. [ERD](#erd)
+7. [Cara Instalasi dan Menjalankan](#cara-instalasi-dan-menjalankan)
+8. [Seeder](#seeder)
+9. [Pengujian Otomatis](#pengujian-otomatis)
+10. [Struktur Folder Utama](#struktur-folder-utama)
 
+## Teknologi
 
+- PHP 8.3+
+- Laravel 13
+- Blade
+- Tailwind CSS 4
+- PostgreSQL 17
+- Vite
+- PHPUnit
 
-</div>
+## Anggota Kelompok
 
-Tentang EncoreYou
+| **Nama Lengkap** | **NIM** | **Tanggung Jawab** |
+|---|---|---|
+| Aurel Sasono Jati | 434251053 | Membuat layout aplikasi, alur pembayaran, inisiasi proyek, dan alur untuk pengguna guest |
+| Fitra Ramadhan Rachmansyah | 434251059 | Membuat alur untuk pengguna admin dan organizer |
+| Christiano Thedo Gwantoro | 434251038 | Membuat alur untuk pengguna staff gate |
 
-EncoreYou adalah aplikasi web pemesanan tiket konser yang diselenggarakan di Indonesia. Melalui EncoreYou, pelanggan (customer) dapat menemukan berbagai konser, melihat informasi konser, memilih kategori tiket yang diinginkan, dan melakukan pemesanan tiket secara online.
+## Hak Akses (RBAC)
 
-Setelah melakukan pemesanan, pelanggan dapat menggunakan e-tiket untuk melakukan penukaran tiket di gerbang konser dengan bantuan petugas gate yang bertugas di area acara.
+EncoreYou menerapkan Role-Based Access Control (RBAC) untuk membatasi akses pengguna berdasarkan perannya. Role pengguna disimpan dalam basis data dan digunakan untuk menentukan fitur serta halaman yang dapat diakses.
 
-Selain itu, EncoreYou menyediakan fasilitas bagi penyelenggara (organizer) untuk mengajukan konser beserta kategori tiket kepada admin. Setelah pengajuan disetujui oleh admin, organizer dapat mengelola konser yang telah disetujui dan memperoleh laporan penjualan tiket.
+| **Peran** | **Keterangan** |
+|---|---|
+| Guest | Pengunjung yang belum login. Dapat melihat halaman publik dan katalog konser, serta melakukan login atau registrasi. |
+| Customer | Melihat konser, memilih kategori tiket atau paket, melakukan pemesanan dan pembayaran, mengakses e-tiket, mengajukan refund, serta melakukan transfer tiket jika fitur tersedia. |
+| Organizer | Mengelola profil organizer, mengajukan dan mengelola konser, jadwal, kategori tiket, paket, serta petugas gate. Dapat melihat laporan terkait konser yang dikelola. |
+| Admin | Mengelola pengguna dan data master, memverifikasi organizer dan pengajuan konser, serta mengelola transaksi dan refund. |
+| Petugas Gate | Melakukan pemindaian QR Code e-tiket dan mencatat check-in pengunjung sesuai penugasan konser. |
 
-Dengan demikian, EncoreYou menjadi platform yang menghubungkan pelanggan, penyelenggara konser, admin, dan petugas gate dalam satu sistem pemesanan tiket konser.
+### Matriks Hak Akses
 
-Tujuan Proyek
+| **Fitur** | **Guest** | **Customer** | **Organizer** | **Admin** | **Petugas Gate** |
+|---|---|---|---|---|---|
+| Melihat katalog konser | R | R | R | R | - |
+| Mengelola pesanan | - | C R | - | R U | - |
+| Pembayaran | - | C R | - | R U | - |
+| Mengakses e-tiket | - | R | - | R | - |
+| Refund | - | C R | - | R U | - |
+| Transfer tiket | - | C R | - | - | - |
+| Check-in tiket | - | - | - | R | C R |
+| Mengelola konser dan jadwal | - | - | C R U D | R U | - |
+| Mengelola kategori tiket dan paket | - | R | C R U D | R | - |
+| Mengelola petugas gate | - | - | C R U D | R | - |
+| Verifikasi organizer dan konser | - | - | - | C R U | - |
+| Mengelola pengguna dan data master | - | - | - | C R U D | - |
+| Melihat laporan konser | - | - | R | R | - |
 
-Proyek EncoreYou dibuat untuk memenuhi kegiatan Ujian Akhir Semester (UAS) mata kuliah Pemrograman Perangkat Lunak Web (Framework) Praktikum.
+Keterangan: `C` = Create, `R` = Read, `U` = Update, `D` = Delete, `-` = tidak memiliki akses.
 
-Aplikasi ini dikembangkan menggunakan Laravel 13 sebagai framework backend dan PostgreSQL 17 sebagai sistem manajemen basis data.
+## Data Master, Transaksi, dan Laporan
 
-Fitur
+- **Data master:** Role, pengguna, organizer, venue, genre, kota, dan metode pembayaran.
+- **Data konser:** Konser, jadwal konser, kategori tiket, paket, detail paket, dan penugasan gate.
+- **Transaksi:** Pesanan, pembayaran, tiket, transfer tiket, check-in, refund, dan detail refund.
+- **Laporan:** Informasi transaksi dan laporan konser yang dikelola organizer maupun admin.
 
-Pelanggan (Customer): menjelajahi konser, melihat informasi dan jadwal konser, memilih kategori tiket, melakukan pemesanan, melihat riwayat pesanan, serta mengakses e-tiket.
+## Alur Singkat dan Aturan Bisnis
 
-Penyelenggara (Organizer): mengajukan konser dan kategori tiket kepada admin, mengelola konser yang telah disetujui, serta melihat laporan penjualan tiket.
+1. Pengunjung membuka halaman utama dan melihat katalog konser tanpa harus login.
+2. Customer melakukan registrasi atau login ketika ingin melanjutkan proses pemesanan tiket.
+3. Customer memilih konser, jadwal, kategori tiket atau paket, kemudian melanjutkan ke proses checkout.
+4. Sistem mencatat pesanan dan customer melakukan pembayaran melalui metode pembayaran yang tersedia.
+5. Admin memverifikasi pengajuan konser dan transaksi sesuai proses yang berlaku.
+6. Setelah pembayaran berhasil, sistem menyediakan e-tiket yang dapat diakses oleh customer.
+7. Saat hari konser, petugas gate memindai QR Code pada e-tiket untuk mencatat check-in pengunjung.
+8. Customer dapat mengajukan refund atau melakukan transfer tiket sesuai ketentuan sistem.
 
-Admin: mengelola pengguna, memverifikasi pengajuan konser dan kategori tiket, serta mengelola data dan operasional aplikasi.
+**Aturan penting:**
 
-Petugas Gate: melakukan validasi dan check-in pelanggan melalui e-tiket menggunakan QR Code di area konser.
+- **Akses Guest:** Pengunjung dapat melihat halaman publik dan katalog konser tanpa login. Login atau registrasi diperlukan ketika pengguna akan melakukan pemesanan.
+- **Organizer:** Organizer hanya dapat mengelola konser dan data yang menjadi tanggung jawabnya.
+- **Verifikasi konser:** Konser yang diajukan organizer perlu melalui proses verifikasi admin sebelum dapat dipublikasikan.
+- **Pemesanan tiket:** Pemesanan dilakukan berdasarkan kategori tiket atau paket yang tersedia pada konser.
+- **E-tiket:** E-tiket digunakan sebagai bukti pemesanan dan memiliki QR Code untuk proses check-in.
+- **Check-in:** Petugas gate melakukan pemindaian QR Code untuk mencatat tiket yang telah digunakan.
+- **Transfer tiket:** Transfer tiket melibatkan pengguna asal dan pengguna tujuan serta dicatat dalam riwayat transfer.
+- **Refund:** Pengajuan dan pemrosesan refund dicatat sebagai transaksi tersendiri agar riwayat pesanan tetap tersimpan.
 
-Teknologi
+## ERD
 
-PHP 8.3+
+ERD menggambarkan hubungan antarentitas dalam basis data EncoreYou, termasuk pengguna, organizer, konser, jadwal, kategori tiket, paket, pesanan, pembayaran, tiket, check-in, transfer tiket, dan refund.
 
-Laravel 13
+[ERD](docs/erd.mmd)
 
-PostgreSQL 17
+## Cara Instalasi dan Menjalankan
 
-Blade
+**Prasyarat:**
 
-Tailwind CSS 4
+- PHP 8.3 atau lebih baru
+- Composer
+- PostgreSQL 17
+- Node.js dan NPM
 
-Vite
+### 1. Clone repository
 
-Persyaratan
-
-Pastikan perangkat Anda memiliki:
-
-PHP 8.3 atau lebih baru beserta ekstensi PHP yang dibutuhkan Laravel.
-
-Composer.
-
-Node.js dan npm.
-
-PostgreSQL 17.
-
-Instalasi dan Menjalankan Aplikasi
-
-Clone repositori dan masuk ke direktorinya:
-
-git clone https://github.com/Sayamalika/encoreyou.git
+```bash
+git clone https://github.com/Sayamalika/encoreyou
 cd encoreyou
+```
 
-Salin .env.example menjadi .env, lalu sesuaikan konfigurasi database PostgreSQL, terutama DB_DATABASE, DB_USERNAME, dan DB_PASSWORD. Buat database tersebut terlebih dahulu.
+### 2. Install dependensi
 
-Di PowerShell:
+```bash
+composer install
+npm install
+```
 
-Copy-Item .env.example .env
+### 3. Konfigurasi environment
 
-Jalankan skrip setup proyek:
 
-composer run setup
+Buat database kosong di PostgreSQL, kemudian sesuaikan konfigurasi pada file `.env`:
 
-Skrip ini memasang dependency, membuat application key, menjalankan migrasi, memasang dependency frontend, dan membangun aset.
+```env
+APP_ENV=local
+APP_KEY=
 
-(Opsional) Isi data awal seperti role, metode pembayaran, genre, dan kota:
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=encoreyou
+DB_USERNAME=postgres
+DB_PASSWORD=password_postgres
+```
 
-php artisan db:seed
+Sesuaikan nama database, username, dan password dengan konfigurasi PostgreSQL masing-masing.
 
-Jalankan aplikasi dalam mode pengembangan:
+### 4. Generate application key
 
+```bash
+php artisan key:generate
+```
+
+### 5. Jalankan migrasi dan seeder
+
+```bash
+php artisan migrate --seed
+```
+
+Perintah tersebut digunakan untuk membuat tabel dan mengisi data awal yang disediakan oleh seeder.
+
+### 6. Jalankan aplikasi
+
+```bash
 composer run dev
+```
 
-Pengujian
+Buka alamat aplikasi yang ditampilkan pada terminal di browser.
 
-Jalankan test suite dengan perintah:
+## Seeder
 
+Seeder digunakan untuk mengisi data awal yang diperlukan aplikasi, seperti data role dan metode pembayaran.
+
+Untuk menjalankan seluruh seeder:
+
+```bash
+php artisan db:seed
+```
+
+Untuk mengulang migrasi sekaligus mengisi ulang data seeder:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+## Pengujian Otomatis
+
+Pengujian otomatis dilakukan menggunakan PHPUnit melalui fitur testing Laravel.
+
+Jalankan seluruh pengujian dengan perintah:
+
+```bash
 php artisan test
+```
 
-Struktur Proyek
+Pengujian digunakan untuk memeriksa fungsionalitas aplikasi, termasuk proses autentikasi, pembatasan hak akses, pengelolaan data, dan transaksi.
 
-app/
-  Http/Controllers/   Controller admin, customer, organizer, dan petugas gate
-  Models/             Model data aplikasi
+## Struktur Folder Utama
 
-database/
-  migrations/         Skema database
-  seeders/            Data awal aplikasi
+```text
+EncoreYou/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   └── Middleware/
+│   └── Models/
+├── database/
+│   ├── migrations/
+│   ├── seeders/
+│   └── factories/
+├── public/
+├── resources/
+│   ├── css/
+│   ├── js/
+│   └── views/
+├── routes/
+│   └── web.php
+├── tests/
+│   ├── Feature/
+│   └── Unit/
+├── .env.example
+├── composer.json
+└── package.json
+```
 
-resources/
-  css/ js/ views/     Aset frontend dan template Blade
-
-routes/
-  web.php             Route aplikasi
-
-tests/
-  Feature/ Unit/      Pengujian aplikasi
-
-Identitas Kelompok
-
-Mata Kuliah: Pemrograman Perangkat Lunak Web (Framework) Praktikum
-
-Proyek: EncoreYou – Aplikasi Pemesanan Tiket Konser
-
-Anggota Kelompok:
-
-Aurel Sasono Jati (434251053)
-
-Fitra Ramadhan Rachmansyah (434251059)
-
-Christiano Thedo Gwantoro (434251038)
-
-Repository GitHub:
-
-https://github.com/Sayamalika/encoreyou
-
-Table of Contribution
-
-## Laporan
-
-https://docs.google.com/document/d/1ZPrx3KWwp53qRpWof6n5ANJpuZMLgDT_rEfv60lSf-8/edit?usp=sharing
-.

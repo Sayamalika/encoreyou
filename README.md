@@ -114,6 +114,10 @@ Proyek ini dibuat sebagai tugas UAS Pemrograman Perangkat Lunak Web (Praktikum).
 
 Kontribusi dipersilakan. Silakan buat issue untuk melaporkan masalah atau ajukan pull request untuk perubahan.
 
+## Laporan
+
+https://docs.google.com/document/d/1ZPrx3KWwp53qRpWof6n5ANJpuZMLgDT_rEfv60lSf-8/edit?usp=sharing
+
 ## Lisensi
 
 Metadata `composer.json` menyatakan lisensi MIT. File lisensi terpisah belum tersedia di repositori ini.
